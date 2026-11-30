@@ -162,6 +162,11 @@ interface Props {
                 porcentaje: number;
             }>;
         };
+        franjas_horarias?: {
+            total: number;
+            resumen: Array<{ franja: string; total: number; porcentaje: number }>;
+            por_hora: Array<{ hora: string; visitas: number }>;
+        };
     };
     churnAlerts: Array<{
         id_form_pvd: number;
@@ -992,6 +997,42 @@ export default function Dashboard({
                                         ))}
                                     </tbody>
                                 </table>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Uso por Franja Horaria (Descriptivo para todo el período) */}
+                    {stats.franjas_horarias && (
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs transition-colors duration-200">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                                <div>
+                                    <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                                        Uso por Franja Horaria
+                                    </h2>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                        Distribución de visitas por hora del día en {periodo.label} ({stats.franjas_horarias.total.toLocaleString()} registros)
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {stats.franjas_horarias.resumen.map((f) => (
+                                        <div key={f.franja} className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs">
+                                            <span className="text-slate-500 dark:text-slate-400 font-medium mr-1.5">{f.franja}:</span>
+                                            <strong className="text-slate-900 dark:text-white font-black">{f.total.toLocaleString()}</strong>
+                                            <span className="text-emerald-700 dark:text-emerald-400 font-bold ml-1">({f.porcentaje}%)</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="h-52 w-full">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={stats.franjas_horarias.por_hora} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" opacity={0.5} />
+                                        <XAxis dataKey="hora" fontSize={11} stroke="#64748B" tickLine={false} axisLine={false} />
+                                        <YAxis fontSize={11} stroke="#64748B" tickLine={false} axisLine={false} allowDecimals={false} />
+                                        <Tooltip formatter={(value: any) => [`${value} visitas`, 'Afluencia']} />
+                                        <Bar dataKey="visitas" fill="#0d9488" radius={[6, 6, 0, 0]} />
+                                    </BarChart>
+                                </ResponsiveContainer>
                             </div>
                         </div>
                     )}

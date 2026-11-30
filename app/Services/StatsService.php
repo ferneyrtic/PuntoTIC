@@ -137,8 +137,69 @@ class StatsService
                 'dependencia_formacion' => $dependenciaFormacion,
                 'dependencia_salas' => $dependenciaSalas,
                 'dependencia_impresiones' => $dependenciaImpresiones,
+                'franjas_horarias' => $this->calculateFranjaHoraria($targetPointIds, $startDate, $endDate),
             ];
         });
+    }
+
+    /**
+     * Distribución descriptiva por hora del día y franja horaria (Mañana / Mediodía / Tarde)
+     * para cualquier período seleccionado.
+     */
+    protected function calculateFranjaHoraria(?array $targetPointIds, Carbon $startDate, Carbon $endDate): array
+    {
+        $query = Visit::query()->whereBetween('created_at', [$startDate, $endDate]);
+        if ($targetPointIds) {
+            $query->whereIn('id_punto', $targetPointIds);
+        }
+
+        $driver = DB::connection()->getDriverName();
+        $hourExpr = $driver === 'sqlite' ? "strftime('%H', created_at)" : "DATE_FORMAT(created_at, '%H')";
+
+        $rawHourly = $query
+            ->selectRaw("{$hourExpr} as hora, COUNT(*) as total")
+            ->groupBy(DB::raw($hourExpr))
+            ->pluck('total', 'hora')
+            ->toArray();
+
+        $manana = 0;   // 07:00 - 11:59
+        $mediodia = 0; // 12:00 - 13:59
+        $tarde = 0;    // 14:00 - 19:59
+        $total = 0;
+
+        foreach ($rawHourly as $hKey => $cnt) {
+            $h = (int) $hKey;
+            $c = (int) $cnt;
+            $total += $c;
+            if ($h >= 7 && $h <= 11) {
+                $manana += $c;
+            } elseif ($h >= 12 && $h <= 13) {
+                $mediodia += $c;
+            } elseif ($h >= 14 && $h <= 19) {
+                $tarde += $c;
+            }
+        }
+
+        $porHora = [];
+        for ($h = 8; $h <= 18; $h++) {
+            $hStr = str_pad((string) $h, 2, '0', STR_PAD_LEFT);
+            $porHora[] = [
+                'hora' => "{$h}:00",
+                'visitas' => (int) ($rawHourly[$hStr] ?? 0),
+            ];
+        }
+
+        $base = $total ?: 1;
+
+        return [
+            'total' => $total,
+            'resumen' => [
+                ['franja' => 'Mañana (8:00 - 12:00)', 'total' => $manana, 'porcentaje' => round(($manana / $base) * 100, 1)],
+                ['franja' => 'Mediodía (12:00 - 14:00)', 'total' => $mediodia, 'porcentaje' => round(($mediodia / $base) * 100, 1)],
+                ['franja' => 'Tarde (14:00 - 18:00)', 'total' => $tarde, 'porcentaje' => round(($tarde / $base) * 100, 1)],
+            ],
+            'por_hora' => $porHora,
+        ];
     }
 
     /**
