@@ -32,7 +32,7 @@ class DashboardController extends Controller
             return redirect()->route('dashboard');
         }
 
-        $points = Cache::remember('welcome_points_list_v6', 600, function () {
+        $points = Cache::remember('welcome_points_list_v7', 600, function () {
             $rawPoints = Point::where('activo', true)
                 ->whereNotIn('id_punto', [5, 6])
                 ->get(['id_punto', 'nombre_punto', 'zona', 'direccion', 'barrio_vereda', 'telefono'])
@@ -51,6 +51,21 @@ class DashboardController extends Controller
                     'badge' => 'Sede PLUS Urbana',
                     'tipo_sede' => 'Urbana',
                     'imagen' => 'images/sedes/sede_juan_rozo.jpg?v=2',
+                    'servicios' => [
+                        'Acceso a Internet y Equipos (28 portátiles)',
+                        'Trámites en Línea y Gobierno Digital',
+                        'Capacitación y Cursos Certificados (SENA / Alcaldía)',
+                        'Producción Multimedia y Emisora Comunitaria',
+                        'Impresión, Escaneo y Digitalización',
+                        'Préstamo de Salas y Espacios',
+                    ],
+                    'espacios' => [
+                        'Sala de Informática / Capacitación',
+                        'Emisora',
+                        'Sala de Producción / Multimedia',
+                        'Sala de Entretenimiento',
+                        'Salón Múltiple',
+                    ],
                 ],
                 2 => [
                     'alias' => 'PVD Tradicional',
@@ -64,6 +79,20 @@ class DashboardController extends Controller
                     'badge' => 'Sede Urbana',
                     'tipo_sede' => 'Urbana',
                     'imagen' => 'images/sedes/sede_las_colinas.jpg?v=2',
+                    'servicios' => [
+                        'Acceso a Internet y Equipos (24 computadores)',
+                        'Trámites en Línea y Gobierno Digital',
+                        'Capacitación y Formación Digital',
+                        'Impresión, Escaneo y Digitalización',
+                        'Préstamo de Auditorio, Emisora y Salas',
+                    ],
+                    'espacios' => [
+                        'Auditorio',
+                        'Sala de Informática / Capacitación',
+                        'Emisora',
+                        'Sala de Gobierno Digital',
+                        'Sala de Entretenimiento',
+                    ],
                 ],
                 3 => [
                     'alias' => 'Aula Digital',
@@ -77,6 +106,18 @@ class DashboardController extends Controller
                     'badge' => 'Aula Rural',
                     'tipo_sede' => 'Rural',
                     'imagen' => 'images/sedes/sede_dinamarca.jpg?v=2',
+                    'servicios' => [
+                        'Acceso a Internet y Equipos (16 portátiles)',
+                        'Refuerzo Escolar y Tareas (Niños y Jóvenes)',
+                        'Trámites en Línea y Orientación Ciudadana',
+                        'Capacitación Comunitaria y Alfabetización Digital',
+                        'Impresión y Digitalización',
+                        'Préstamo de Salón Comunal',
+                    ],
+                    'espacios' => [
+                        'Aula Digital / Sala de Informática',
+                        'Salón Comunal / Capacitación',
+                    ],
                 ],
                 4 => [
                     'alias' => 'Aula Digital',
@@ -90,6 +131,18 @@ class DashboardController extends Controller
                     'badge' => 'Aula Rural',
                     'tipo_sede' => 'Rural',
                     'imagen' => 'images/sedes/sede_chichimene.jpg?v=2',
+                    'servicios' => [
+                        'Acceso a Internet y Equipos (18 computadores)',
+                        'Refuerzo Escolar y Tareas (Niños y Jóvenes)',
+                        'Trámites en Línea y Gobierno Digital',
+                        'Talleres Comunitarios y Formación Digital',
+                        'Impresión y Digitalización',
+                        'Préstamo de Sala de Reuniones JAC',
+                    ],
+                    'espacios' => [
+                        'Aula Digital / Sala de Informática',
+                        'Salón de Capacitación',
+                    ],
                 ],
             ];
 
