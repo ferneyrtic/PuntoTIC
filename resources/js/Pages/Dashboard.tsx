@@ -339,9 +339,6 @@ export default function Dashboard({
                             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
                                 Centro de Mando & Analítica
                             </h1>
-                            <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 shadow-2xs">
-                                Alcaldía de Acacías
-                            </span>
                         </div>
                         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
                             Panel integral de monitoreo operativo, estadísticas por dependencia y gestión territorial
