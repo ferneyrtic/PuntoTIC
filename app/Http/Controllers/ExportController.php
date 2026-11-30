@@ -29,7 +29,10 @@ class ExportController extends Controller
         }
         $points = $pointsQuery->get(['id_punto', 'nombre_punto']);
 
-        $categories = Category::where('activo', true)->get(['id_categoria', 'nombre']);
+        $categories = Category::where('activo', true)
+            ->orWhere('id_categoria', 66)
+            ->orderBy('orden')
+            ->get(['id_categoria', 'nombre']);
         $dynamicFields = DynamicField::where('activo', true)->get(['id_campo', 'modulo', 'nombre_campo']);
         $currentUserRole = $user ? ($user->cargo ?: $user->rol_principal) : 'Gestor PVD';
         $currentUserName = $user ? $user->name : 'ADMIN';
