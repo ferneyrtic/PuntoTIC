@@ -121,20 +121,14 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
             <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto">
                     {/* Título Institucional */}
-                    <div className="text-center mb-8">
-                        <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tracking-wide uppercase mb-3">
-                            Alcaldía de Acacías · Red TIC Municipal
-                        </span>
+                    <div className="text-center mb-6">
                         <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
                             Registro Ciudadano
                         </h1>
-                        <p className="text-sm text-slate-600 max-w-lg mx-auto mt-2">
-                            Crea tu cuenta oficial para solicitar préstamos de salas tecnológicas, acceder a cursos gratuitos y consultar tus radicados en tiempo real.
-                        </p>
                     </div>
 
                     <div className="bg-white text-slate-800 rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div className="bg-slate-50/80 border-b border-slate-200 px-6 sm:px-8 py-5 flex items-center justify-between">
+                        <div className="bg-slate-50/80 border-b border-slate-200 px-6 sm:px-8 py-5">
                             <div>
                                 <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
                                     Formulario de Caracterización y Registro
@@ -143,10 +137,6 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
                                     Ficha estándar MinTIC · Todos los campos con <span className="text-rose-500 font-bold">(*)</span> son obligatorios
                                 </p>
                             </div>
-                            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl shrink-0">
-                                <CheckCircle2 className="w-4 h-4" />
-                                <span>100% Gratuito</span>
-                            </span>
                         </div>
 
                         <form onSubmit={submit} className="p-6 sm:p-8 space-y-8">
