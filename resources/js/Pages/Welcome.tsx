@@ -63,9 +63,17 @@ interface Training {
     } | null;
 }
 
+interface ServiceCategory {
+    id_categoria: number;
+    nombre: string;
+    color?: string;
+    items: string[];
+}
+
 interface Props {
     points: Point[];
     capacitaciones: Training[];
+    serviceCatalog?: ServiceCategory[];
     statsSummary?: {
         ciudadanos: number;
         atenciones: number;
@@ -74,7 +82,7 @@ interface Props {
     };
 }
 
-export default function Welcome({ points = [], capacitaciones = [] }: Props) {
+export default function Welcome({ points = [], capacitaciones = [], serviceCatalog = [] }: Props) {
     const { flash, auth } = usePage<any>().props;
 
     // Slider Hero Institucional con las 4 sedes de Acacías
@@ -109,6 +117,7 @@ export default function Welcome({ points = [], capacitaciones = [] }: Props) {
     const [isPaused, setIsPaused] = useState(false);
     const [touchStartX, setTouchStartX] = useState<number | null>(null);
     const [selectedSedeModal, setSelectedSedeModal] = useState<Point | null>(null);
+    const [serviceSearch, setServiceSearch] = useState('');
 
     const nextSlide = useCallback(() => {
         setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
@@ -699,7 +708,10 @@ export default function Welcome({ points = [], capacitaciones = [] }: Props) {
                                 <div className="pt-2 border-t border-slate-200 space-y-1.5">
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedSedeModal(p)}
+                                        onClick={() => {
+                                            setServiceSearch('');
+                                            setSelectedSedeModal(p);
+                                        }}
                                         className="inline-flex items-center justify-center gap-1.5 w-full py-1.5 rounded-lg bg-[#1B6B35] hover:bg-[#145328] text-white text-xs font-semibold transition-colors"
                                     >
                                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -962,6 +974,61 @@ export default function Welcome({ points = [], capacitaciones = [] }: Props) {
                                                 {esp}
                                             </span>
                                         ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {serviceCatalog.length > 0 && (
+                                <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                                            Catálogo de Trámites y Servicios TIC
+                                        </h4>
+                                        <input
+                                            type="text"
+                                            value={serviceSearch}
+                                            onChange={(e) => setServiceSearch(e.target.value)}
+                                            placeholder="Buscar: SISBEN, ADRES, RUT..."
+                                            className="px-2.5 py-1 rounded-lg border border-slate-300 text-[11px] text-slate-800 bg-slate-50 focus:bg-white focus:border-[#1B6B35] focus:outline-none w-full sm:w-48"
+                                        />
+                                    </div>
+                                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                                        {serviceCatalog
+                                            .map((cat) => {
+                                                const term = serviceSearch.trim().toLowerCase();
+                                                const matchedItems = term
+                                                    ? cat.items.filter(
+                                                          (it) =>
+                                                              it.toLowerCase().includes(term) ||
+                                                              cat.nombre.toLowerCase().includes(term)
+                                                      )
+                                                    : cat.items;
+                                                return { ...cat, matchedItems };
+                                            })
+                                            .filter((cat) => cat.matchedItems.length > 0)
+                                            .map((cat) => (
+                                                <div
+                                                    key={cat.id_categoria}
+                                                    className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5"
+                                                >
+                                                    <div className="text-[11px] font-bold text-slate-900 flex items-center justify-between">
+                                                        <span>{cat.nombre}</span>
+                                                        <span className="text-[10px] font-semibold text-slate-500">
+                                                            {cat.matchedItems.length}
+                                                        </span>
+                                                    </div>
+                                                    <div className="flex flex-wrap gap-1">
+                                                        {cat.matchedItems.map((item, iIdx) => (
+                                                            <span
+                                                                key={iIdx}
+                                                                className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-medium text-slate-700"
+                                                            >
+                                                                {item}
+                                                            </span>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ))}
                                     </div>
                                 </div>
                             )}

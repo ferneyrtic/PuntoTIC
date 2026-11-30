@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Point;
 use App\Models\Training;
 use App\Models\Visit;
@@ -159,9 +160,25 @@ class DashboardController extends Controller
             ->orderBy('fecha_inicio', 'asc')
             ->get();
 
+        $serviceCatalog = Cache::remember('welcome_service_catalog_v1', 600, function () {
+            return Category::with(['subcategorias' => fn ($q) => $q->orderBy('orden')])
+                ->where('activo', true)
+                ->orderBy('orden')
+                ->get(['id_categoria', 'nombre', 'color'])
+                ->map(fn ($cat) => [
+                    'id_categoria' => $cat->id_categoria,
+                    'nombre' => $cat->nombre,
+                    'color' => $cat->color,
+                    'items' => $cat->subcategorias->pluck('nombre')->values()->toArray(),
+                ])
+                ->values()
+                ->toArray();
+        });
+
         return Inertia::render('Welcome', [
             'points' => $points,
             'capacitaciones' => $capacitaciones,
+            'serviceCatalog' => $serviceCatalog,
             'statsSummary' => [
                 'ciudadanos' => 23976,
                 'atenciones' => 158147,
