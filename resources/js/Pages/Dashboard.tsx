@@ -220,6 +220,12 @@ export default function Dashboard({
     const [activeTab, setActiveTab] = useState<'general' | 'tramites' | 'formacion' | 'salas' | 'impresiones'>('general');
     const [isModalReporteOpen, setIsModalReporteOpen] = useState(false);
 
+    // Selector de rango de fechas / mes personalizado
+    const [showCustomRange, setShowCustomRange] = useState(periodo.key === 'custom');
+    const [customFrom, setCustomFrom] = useState(filters.fecha_desde || periodo.fecha_desde || '');
+    const [customTo, setCustomTo] = useState(filters.fecha_hasta || periodo.fecha_hasta || '');
+    const [customMonth, setCustomMonth] = useState('');
+
     // Manejador para abrir el generador de gráficas e informe oficial en PDF
     const handlePrintPdf = () => {
         setIsModalReporteOpen(true);
@@ -263,6 +269,10 @@ export default function Dashboard({
     const handleScopeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         const val = e.target.value;
         const nextParams: any = { periodo: filters.periodo || 'mes' };
+        if (filters.periodo === 'custom') {
+            if (filters.fecha_desde) nextParams.fecha_desde = filters.fecha_desde;
+            if (filters.fecha_hasta) nextParams.fecha_hasta = filters.fecha_hasta;
+        }
 
         if (val === 'all') {
             // Consolidado total
@@ -282,7 +292,13 @@ export default function Dashboard({
 
     // Manejador del cambio de período temporal
     const handlePeriodChange = (newPeriod: string) => {
-        const nextParams: any = { ...filters, periodo: newPeriod };
+        if (newPeriod === 'custom') {
+            setShowCustomRange((prev) => !prev);
+            return;
+        }
+
+        setShowCustomRange(false);
+        const nextParams: any = { periodo: newPeriod };
         if (filters.id_punto) nextParams.id_punto = filters.id_punto;
         if (filters.zona) nextParams.zona = filters.zona;
 
@@ -290,6 +306,34 @@ export default function Dashboard({
             preserveState: true,
             preserveScroll: true,
         });
+    };
+
+    const handleApplyCustomRange = (fromDate: string, toDate: string) => {
+        if (!fromDate && !toDate) return;
+        const nextParams: any = {
+            periodo: 'custom',
+            fecha_desde: fromDate || toDate,
+            fecha_hasta: toDate || fromDate,
+        };
+        if (filters.id_punto) nextParams.id_punto = filters.id_punto;
+        if (filters.zona) nextParams.zona = filters.zona;
+
+        router.get(route('dashboard'), nextParams, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
+
+    const handleCustomMonthChange = (monthStr: string) => {
+        setCustomMonth(monthStr);
+        if (!monthStr) return;
+        const [year, month] = monthStr.split('-').map(Number);
+        const lastDay = new Date(year, month, 0).getDate();
+        const from = `${year}-${String(month).padStart(2, '0')}-01`;
+        const to = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+        setCustomFrom(from);
+        setCustomTo(to);
+        handleApplyCustomRange(from, to);
     };
 
     // Resetear filtros al consolidado municipal o sede asignada
@@ -386,55 +430,110 @@ export default function Dashboard({
             <Head title="Centro de Mando & Analítica · PuntoTIC" />
 
             {/* Barra de Ámbito y Período Activo */}
-            <div className="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors duration-200">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        Ámbito actual:
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                        {scope.nombre}
-                    </span>
-                    {scope.tipo !== 'consolidado' && (
-                        <button
-                            onClick={handleResetToAll}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2 py-1 rounded-lg transition-colors"
-                            title="Restablecer a toda la red"
-                        >
-                            <RotateCcw className="w-3 h-3" />
-                            <span>Ver todo</span>
-                        </button>
-                    )}
+            <div className="bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs mb-6 flex flex-col gap-3 transition-colors duration-200">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            Ámbito actual:
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                            {scope.nombre}
+                        </span>
+                        {scope.tipo !== 'consolidado' && (
+                            <button
+                                onClick={handleResetToAll}
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2 py-1 rounded-lg transition-colors"
+                                title="Restablecer a toda la red"
+                            >
+                                <RotateCcw className="w-3 h-3" />
+                                <span>Ver todo</span>
+                            </button>
+                        )}
+                    </div>
+
+                    {/* Filtro de Período Temporal */}
+                    <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800 p-1 rounded-xl self-start md:self-auto overflow-x-auto max-w-full">
+                        {[
+                            { key: 'hoy', label: 'Hoy' },
+                            { key: 'semana', label: '7 Días' },
+                            { key: 'mes', label: 'Mes Actual' },
+                            { key: 'trimestre', label: 'Trimestre' },
+                            { key: 'ano', label: 'Año' },
+                            { key: 'custom', label: 'Personalizado' },
+                        ].map((p) => (
+                            <button
+                                key={p.key}
+                                onClick={() => handlePeriodChange(p.key)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                                    periodo.key === p.key || (p.key === 'custom' && showCustomRange)
+                                        ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
+                                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                }`}
+                            >
+                                {p.key === 'custom' && <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
+                                <span>{p.key === 'custom' && periodo.key === 'custom' ? periodo.label : p.label}</span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                {/* Filtro de Período Temporal */}
-                <div className="flex items-center gap-1 bg-slate-100/90 dark:bg-slate-800 p-1 rounded-xl self-start md:self-auto overflow-x-auto max-w-full">
-                    {[
-                        { key: 'hoy', label: 'Hoy' },
-                        { key: 'semana', label: '7 Días' },
-                        { key: 'mes', label: 'Mes Actual' },
-                        { key: 'trimestre', label: 'Trimestre' },
-                        { key: 'ano', label: 'Año' },
-                    ].map((p) => (
+                {/* Panel Desplegable de Rango / Mes Personalizado */}
+                {showCustomRange && (
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-end gap-3 animate-fade-in">
+                        <div>
+                            <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                                Escoger Mes Completo
+                            </label>
+                            <input
+                                type="month"
+                                value={customMonth}
+                                onChange={(e) => handleCustomMonthChange(e.target.value)}
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"
+                            />
+                        </div>
+
+                        <div className="hidden sm:block h-8 w-px bg-slate-200 dark:bg-slate-700 self-center mt-4"></div>
+
+                        <div>
+                            <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                                Desde
+                            </label>
+                            <input
+                                type="date"
+                                value={customFrom}
+                                onChange={(e) => {
+                                    setCustomMonth('');
+                                    setCustomFrom(e.target.value);
+                                }}
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"
+                            />
+                        </div>
+
+                        <div>
+                            <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+                                Hasta
+                            </label>
+                            <input
+                                type="date"
+                                value={customTo}
+                                onChange={(e) => {
+                                    setCustomMonth('');
+                                    setCustomTo(e.target.value);
+                                }}
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 outline-none"
+                            />
+                        </div>
+
                         <button
-                            key={p.key}
-                            onClick={() => handlePeriodChange(p.key)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-                                periodo.key === p.key
-                                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                            }`}
+                            type="button"
+                            onClick={() => handleApplyCustomRange(customFrom, customTo)}
+                            className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors"
                         >
-                            {p.label}
+                            Aplicar Rango
                         </button>
-                    ))}
-                    {periodo.key === 'custom' && (
-                        <span className="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-xs whitespace-nowrap flex items-center gap-1.5 animate-fade-in">
-                            <Calendar className="w-3.5 h-3.5 text-emerald-200" />
-                            <span>{periodo.label}</span>
-                        </span>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
 
             {/* Tarjetas Principales de KPIs (Grid Bento Uniforme) */}
