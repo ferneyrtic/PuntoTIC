@@ -632,8 +632,17 @@ export default function VisitCreate({
                                         key={act}
                                         type="button"
                                         onClick={() => {
-                                             setSelectedActivity(act);
-                                             setData('servicio_texto', act);
+                                            setSelectedActivity(act);
+                                            const isCap = act.toLowerCase().includes('capacita');
+                                            const targetCat = isCap
+                                                ? categories.find((c) => c.id_categoria === 66 || c.nombre.toLowerCase().includes('capacitaci'))
+                                                : categories.find((c) => c.id_categoria === 64 || c.nombre.toLowerCase().includes('conectividad'));
+                                            setData((prev) => ({
+                                                ...prev,
+                                                servicio_texto: act,
+                                                ...(targetCat ? { id_categoria: targetCat.id_categoria } : {}),
+                                                id_subcategoria: isCap ? null : (aulaDefaultSub?.id_subcategoria || null),
+                                            }));
                                         }}
                                         className={`btn-tactile p-3 rounded-2xl border text-left text-xs font-bold transition-all flex items-center gap-2.5 ${
                                             selectedActivity === act

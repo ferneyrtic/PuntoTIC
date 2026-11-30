@@ -222,7 +222,16 @@ class VisitService
 
             if (! empty($data['es_registro_rapido'])) {
                 $lowerTxt = mb_strtolower((string) $servicioTexto);
-                if (str_contains($lowerTxt, 'clase') || str_contains($lowerTxt, 'lúdica') || str_contains($lowerTxt, 'ludica') || str_contains($lowerTxt, 'taller')) {
+                if (
+                    str_contains($lowerTxt, 'clase') ||
+                    str_contains($lowerTxt, 'lúdica') ||
+                    str_contains($lowerTxt, 'ludica') ||
+                    str_contains($lowerTxt, 'taller') ||
+                    str_contains($lowerTxt, 'capacita') ||
+                    str_contains($lowerTxt, 'curso') ||
+                    str_contains($lowerTxt, 'formaci') ||
+                    str_contains($lowerTxt, 'alfabetiz')
+                ) {
                     $idCategoria = 66; // Capacitación y Formación Digital
                     $subId = null;
                 } else {
