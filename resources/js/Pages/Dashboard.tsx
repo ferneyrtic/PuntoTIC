@@ -549,7 +549,11 @@ export default function Dashboard({
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     <div className="relative group">
-                                        <button className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-emerald-600 transition-colors" type="button">
+                                        <button
+                                            aria-label="Explicación del indicador"
+                                            className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-emerald-600 transition-colors"
+                                            type="button"
+                                        >
                                             <HelpCircle className="w-4 h-4" />
                                         </button>
                                         <div className="absolute right-0 top-6 w-64 bg-slate-900 text-white text-[11px] rounded-xl p-3 shadow-xl z-50 hidden group-hover:block leading-relaxed">
@@ -599,7 +603,11 @@ export default function Dashboard({
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     <div className="relative group">
-                                        <button className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-purple-600 transition-colors" type="button">
+                                        <button
+                                            aria-label="Explicación de ciudadanos beneficiados"
+                                            className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-purple-600 transition-colors"
+                                            type="button"
+                                        >
                                             <HelpCircle className="w-4 h-4" />
                                         </button>
                                         <div className="absolute right-0 top-6 w-64 bg-slate-900 text-white text-[11px] rounded-xl p-3 shadow-xl z-50 hidden group-hover:block leading-relaxed">
@@ -646,7 +654,11 @@ export default function Dashboard({
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     <div className="relative group">
-                                        <button className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-amber-600 transition-colors" type="button">
+                                        <button
+                                            aria-label="Explicación de hojas de impresión"
+                                            className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-amber-600 transition-colors"
+                                            type="button"
+                                        >
                                             <HelpCircle className="w-4 h-4" />
                                         </button>
                                         <div className="absolute right-0 top-6 w-64 bg-slate-900 text-white text-[11px] rounded-xl p-3 shadow-xl z-50 hidden group-hover:block leading-relaxed">
@@ -693,7 +705,11 @@ export default function Dashboard({
                                 </span>
                                 <div className="flex items-center gap-1.5 shrink-0">
                                     <div className="relative group">
-                                        <button className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-emerald-600 transition-colors" type="button">
+                                        <button
+                                            aria-label="Explicación del indicador"
+                                            className="w-5 h-5 rounded-full flex items-center justify-center text-slate-400 hover:text-emerald-600 transition-colors"
+                                            type="button"
+                                        >
                                             <HelpCircle className="w-4 h-4" />
                                         </button>
                                         <div className="absolute right-0 top-6 w-64 bg-slate-900 text-white text-[11px] rounded-xl p-3 shadow-xl z-50 hidden group-hover:block leading-relaxed">

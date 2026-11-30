@@ -16,6 +16,7 @@ import {
     ChevronRight,
 } from 'lucide-react';
 import { asset } from '@/utils/asset';
+import AccessibilityBar from '@/Components/AccessibilityBar';
 
 interface Point {
     id_punto: number;
@@ -806,6 +807,7 @@ export default function Welcome({ points = [], capacitaciones = [], serviceCatal
                             <button
                                 type="button"
                                 onClick={() => setSelectedCourseForModal(null)}
+                                aria-label="Cerrar ventana de inscripción"
                                 className="text-slate-400 hover:text-slate-700 p-1"
                             >
                                 <X className="w-5 h-5" />
@@ -921,6 +923,7 @@ export default function Welcome({ points = [], capacitaciones = [], serviceCatal
                             <button
                                 type="button"
                                 onClick={() => setSelectedSedeModal(null)}
+                                aria-label="Cerrar ventana de servicios de la sede"
                                 className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
                             >
                                 <X className="w-5 h-5" />
@@ -1054,6 +1057,8 @@ export default function Welcome({ points = [], capacitaciones = [], serviceCatal
                     </div>
                 </div>
             )}
+
+            <AccessibilityBar targetId="inicio" />
         </div>
     );
 }

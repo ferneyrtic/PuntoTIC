@@ -23,6 +23,7 @@ import {
 import { asset } from '@/utils/asset';
 import BarrioInput from '@/Components/BarrioInput';
 import GrupoPoblacionalSelect from '@/Components/GrupoPoblacionalSelect';
+import AccessibilityBar from '@/Components/AccessibilityBar';
 
 interface Props {
     documentTypes: Array<{ id_tipo: number; nombre_tipo: string; sigla: string }>;
@@ -118,7 +119,7 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
                 </div>
             </header>
 
-            <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8">
+            <main id="main-content" className="flex-1 py-10 px-4 sm:px-6 lg:px-8">
                 <div className="max-w-4xl mx-auto">
                     {/* Título Institucional */}
                     <div className="text-center mb-6">
@@ -341,6 +342,7 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
                                         <button
                                             type="button"
                                             onClick={() => setShowPassword(!showPassword)}
+                                            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                                             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                         >
                                             {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -369,6 +371,7 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
                                         <button
                                             type="button"
                                             onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                            aria-label={showConfirmPassword ? 'Ocultar confirmación de contraseña' : 'Mostrar confirmación de contraseña'}
                                             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                         >
                                             {showConfirmPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -605,6 +608,8 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
             <footer className="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
                 © {new Date().getFullYear()} Alcaldía Municipal de Acacías · Secretaría de las TIC · Red de Puntos Vive Digital
             </footer>
+
+            <AccessibilityBar targetId="main-content" />
         </div>
     );
 }
