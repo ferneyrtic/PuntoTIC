@@ -80,52 +80,76 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
     };
 
     return (
-        <div className="min-h-screen bg-slate-900 text-slate-100 py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-emerald-500 selection:text-white">
+        <div className="min-h-screen bg-slate-50 text-slate-800 font-sans selection:bg-emerald-500 selection:text-white flex flex-col">
             <Head title="Registro Ciudadano · PuntoTIC Acacías" />
 
-            <div className="max-w-4xl mx-auto">
-                {/* Header Institucional */}
-                <div className="text-center mb-8">
-                    <div className="flex justify-center mb-4">
-                        <div className="bg-white/95 p-3 px-6 rounded-2xl shadow-lg border border-white/40 inline-flex items-center justify-center gap-4">
-                            <img
-                                src={asset('images/logo_alcaldia.png')}
-                                alt="Alcaldía de Acacías"
-                                className="h-12 sm:h-14 w-auto object-contain"
-                            />
-                            <div className="h-8 w-px bg-slate-200"></div>
-                            <img
-                                src={asset('images/logo_pvd.png')}
-                                alt="Puntos Vive Digital"
-                                className="h-11 sm:h-13 w-auto object-contain"
-                            />
-                        </div>
-                    </div>
-                    <h1 className="text-3xl font-black text-white tracking-tight">Registro Ciudadano</h1>
-                    <p className="mt-1 text-sm text-emerald-400 font-bold tracking-wide">
-                        Red de Puntos y Aulas Digitales de Acacías
-                    </p>
-                    <p className="text-xs text-slate-400 max-w-lg mx-auto mt-1">
-                        Crea tu cuenta oficial para solicitar préstamos de salas tecnológicas, acceder a cursos y consultar tus radicados en tiempo real.
-                    </p>
-                </div>
+            {/* HEADER INSTITUCIONAL (COHERENTE CON PORTAL DE INICIO) */}
+            <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                    <Link href={route('home')} className="flex items-center gap-3">
+                        <img
+                            src={asset('images/logo_alcaldia.png')}
+                            alt="Alcaldía de Acacías"
+                            className="h-9 sm:h-10 w-auto object-contain"
+                        />
+                        <div className="h-6 w-px bg-slate-200"></div>
+                        <img
+                            src={asset('images/logo_pvd.png')}
+                            alt="Puntos Vive Digital"
+                            className="h-8 sm:h-9 w-auto object-contain"
+                        />
+                    </Link>
 
-                <div className="bg-white text-slate-800 rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
-                    <div className="bg-gradient-to-r from-emerald-600 to-teal-700 px-6 sm:px-8 py-5 text-white flex items-center justify-between">
-                        <div>
-                            <h2 className="text-lg font-black tracking-tight">Formulario de Caracterización y Registro</h2>
-                            <p className="text-xs text-emerald-100 font-medium">Todos los campos con (*) son obligatorios</p>
-                        </div>
+                    <div className="flex items-center gap-2 sm:gap-3">
                         <Link
-                            href={`${route('login')}?mode=ciudadanos`}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/20 shrink-0"
+                            href={route('home')}
+                            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                         >
                             <ArrowLeft className="w-3.5 h-3.5" />
+                            <span>Volver al Inicio</span>
+                        </Link>
+                        <Link
+                            href={`${route('login')}?mode=ciudadanos`}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors"
+                        >
                             <span>Ya tengo cuenta</span>
                         </Link>
                     </div>
+                </div>
+            </header>
 
-                    <form onSubmit={submit} className="p-6 sm:p-8 space-y-8">
+            <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-4xl mx-auto">
+                    {/* Título Institucional */}
+                    <div className="text-center mb-8">
+                        <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold tracking-wide uppercase mb-3">
+                            Alcaldía de Acacías · Red TIC Municipal
+                        </span>
+                        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                            Registro Ciudadano
+                        </h1>
+                        <p className="text-sm text-slate-600 max-w-lg mx-auto mt-2">
+                            Crea tu cuenta oficial para solicitar préstamos de salas tecnológicas, acceder a cursos gratuitos y consultar tus radicados en tiempo real.
+                        </p>
+                    </div>
+
+                    <div className="bg-white text-slate-800 rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="bg-slate-50/80 border-b border-slate-200 px-6 sm:px-8 py-5 flex items-center justify-between">
+                            <div>
+                                <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                    Formulario de Caracterización y Registro
+                                </h2>
+                                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                                    Ficha estándar MinTIC · Todos los campos con <span className="text-rose-500 font-bold">(*)</span> son obligatorios
+                                </p>
+                            </div>
+                            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl shrink-0">
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span>100% Gratuito</span>
+                            </span>
+                        </div>
+
+                        <form onSubmit={submit} className="p-6 sm:p-8 space-y-8">
                         {Object.keys(errors).length > 0 && (
                             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs space-y-1">
                                 <p className="font-bold">Revisa los siguientes datos antes de continuar:</p>
@@ -570,7 +594,7 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm rounded-2xl shadow-lg hover:shadow-emerald-500/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                                className="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
                             >
                                 <CheckCircle2 className="w-5 h-5" />
                                 <span>{processing ? 'Creando cuenta...' : 'Completar Registro y Acceder'}</span>
@@ -579,13 +603,18 @@ export default function Register({ documentTypes = [], points = [] }: Props) {
                     </form>
                 </div>
 
-                <div className="mt-8 text-center text-xs text-slate-400">
+                <div className="mt-8 text-center text-xs text-slate-600">
                     ¿Ya estás registrado o eres gestor/coordinador?{' '}
-                    <Link href={route('login')} className="text-emerald-400 font-bold hover:underline">
+                    <Link href={route('login')} className="text-emerald-700 font-bold hover:underline">
                         Inicia sesión aquí
                     </Link>
                 </div>
             </div>
+            </main>
+
+            <footer className="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+                © {new Date().getFullYear()} Alcaldía Municipal de Acacías · Secretaría de las TIC · Red de Puntos Vive Digital
+            </footer>
         </div>
     );
 }

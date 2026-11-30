@@ -109,7 +109,6 @@ class DashboardController extends Controller
                     'imagen' => 'images/sedes/sede_dinamarca.jpg?v=2',
                     'servicios' => [
                         'Acceso a Internet y Equipos (16 portátiles)',
-                        'Refuerzo Escolar y Tareas (Niños y Jóvenes)',
                         'Trámites en Línea y Orientación Ciudadana',
                         'Capacitación Comunitaria y Alfabetización Digital',
                         'Impresión y Digitalización',
@@ -134,7 +133,6 @@ class DashboardController extends Controller
                     'imagen' => 'images/sedes/sede_chichimene.jpg?v=2',
                     'servicios' => [
                         'Acceso a Internet y Equipos (18 computadores)',
-                        'Refuerzo Escolar y Tareas (Niños y Jóvenes)',
                         'Trámites en Línea y Gobierno Digital',
                         'Talleres Comunitarios y Formación Digital',
                         'Impresión y Digitalización',
