@@ -386,45 +386,24 @@ export default function AuthenticatedLayout({ header, children }: PropsWithChild
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
                 }`}
             >
-                {/* Brand Header - Proportional Institutional Logo */}
-                <div className="px-4 py-3 border-b border-slate-800/60 bg-slate-950/40 shrink-0">
-                    {/* Official Banner Card */}
-                    <div className="bg-white rounded-xl py-1.5 px-3 shadow-xs border border-white/10 flex items-center justify-center mb-2.5 group transition-all duration-300 hover:shadow-md">
+                {/* Brand Header - Clean Large Institutional Logo */}
+                <div className="px-4 py-3.5 border-b border-slate-800/60 bg-slate-950/40 shrink-0 relative flex items-center justify-between gap-2">
+                    <div className="flex-1 bg-white rounded-2xl py-2.5 px-3 shadow-xs border border-white/10 flex items-center justify-center group transition-all duration-300 hover:shadow-md">
                         <img
                             src={asset('images/logo_pvd.png')}
                             alt="Puntos Vive Digital para la gente"
-                            className="h-10 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                            className="h-20 sm:h-24 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                         />
                     </div>
 
-                    <div className="flex items-center justify-between px-0.5">
-                        <div className="min-w-0">
-                            <div className="text-sm font-black text-white tracking-tight flex items-center gap-1.5 leading-tight">
-                                <span>PuntoTIC</span>
-                                {christmasMode && (
-                                    <span className="text-xs animate-bounce" title="¡Feliz Navidad en Acacías!">
-                                        🎅
-                                    </span>
-                                )}
-                                <span className="text-[9px] font-extrabold text-amber-400 uppercase tracking-wider bg-amber-400/10 px-1.5 py-0.5 rounded-md border border-amber-400/20">
-                                    Acacías
-                                </span>
-                            </div>
-                            <div className="text-[10px] text-slate-400 font-medium truncate mt-0.5 flex items-center gap-1">
-                                {christmasMode && <span className="text-emerald-400">🎄</span>}
-                                <span>Red de Puntos Vive Digital</span>
-                            </div>
-                        </div>
-
-                        {/* Mobile close button inside drawer */}
-                        <button
-                            onClick={() => setSidebarOpen(false)}
-                            className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors"
-                            aria-label="Cerrar menú"
-                        >
-                            <X className="w-5 h-5" />
-                        </button>
-                    </div>
+                    {/* Mobile close button inside drawer */}
+                    <button
+                        onClick={() => setSidebarOpen(false)}
+                        className="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/80 transition-colors shrink-0"
+                        aria-label="Cerrar menú"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
                 </div>
 
                 {/* Navigation Sections with Scroll Preservation and Smooth Scrollbar */}
