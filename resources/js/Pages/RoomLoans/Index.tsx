@@ -1496,6 +1496,26 @@ export default function RoomLoansIndex({
                                             <Search className="w-3.5 h-3.5" />
                                             <span>{partSearching ? '...' : 'Buscar'}</span>
                                         </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setPartCitizenFound(null);
+                                                setPartError(null);
+                                                if (!partDocInput.trim()) {
+                                                    setPartRegTipoId(2);
+                                                }
+                                                setPartNotFound((prev) => !prev);
+                                            }}
+                                            title="Agregar niño o participante nuevo sin exigir documento"
+                                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 shrink-0 border ${
+                                                partNotFound && !partDocInput.trim()
+                                                    ? 'bg-blue-600 text-white border-blue-600'
+                                                    : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
+                                            }`}
+                                        >
+                                            <Plus className="w-3.5 h-3.5" />
+                                            <span>Sin cédula / Nuevo</span>
+                                        </button>
                                     </div>
 
                                     {partError && (
@@ -1535,10 +1555,16 @@ export default function RoomLoansIndex({
                                                 <UserPlus className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
                                                 <div>
                                                     <p className="text-[11px] text-blue-900 font-bold">
-                                                        CC <strong>{partDocInput}</strong> no está registrada
+                                                        {partDocInput.trim() ? (
+                                                            <>CC <strong>{partDocInput}</strong> no está registrada</>
+                                                        ) : (
+                                                            <>Registro rápido de niño o participante sin documento</>
+                                                        )}
                                                     </p>
                                                     <p className="text-[10px] text-blue-700">
-                                                        Completa los datos para crear el ciudadano en el sistema y agregarlo al préstamo.
+                                                        {partDocInput.trim()
+                                                            ? 'Completa los datos para crear el ciudadano en el sistema y agregarlo al préstamo.'
+                                                            : 'Completa nombres y apellidos para asociarlo sin exigir número de cédula.'}
                                                     </p>
                                                 </div>
                                             </div>
@@ -2173,6 +2199,24 @@ export default function RoomLoansIndex({
                                         >
                                             {createPartSearching ? '...' : 'Buscar y Agregar'}
                                         </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                if (!createPartDoc.trim()) {
+                                                    setCreatePartTipoId(2);
+                                                }
+                                                setCreatePartNotFound((prev) => !prev);
+                                            }}
+                                            title="Agregar niño o participante nuevo sin exigir documento"
+                                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors flex items-center gap-1 shrink-0 cursor-pointer border ${
+                                                createPartNotFound && !createPartDoc.trim()
+                                                    ? 'bg-blue-600 text-white border-blue-600'
+                                                    : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200'
+                                            }`}
+                                        >
+                                            <Plus className="w-3.5 h-3.5" />
+                                            <span>Sin cédula / Nuevo</span>
+                                        </button>
                                     </div>
 
                                     {createPartNotFound && (
@@ -2181,10 +2225,16 @@ export default function RoomLoansIndex({
                                                 <UserPlus className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
                                                 <div>
                                                     <p className="text-[11px] text-blue-900 font-bold">
-                                                        CC <strong>{createPartDoc}</strong> no está registrada
+                                                        {createPartDoc.trim() ? (
+                                                            <>CC <strong>{createPartDoc}</strong> no está registrada</>
+                                                        ) : (
+                                                            <>Registro rápido de niño o participante sin documento</>
+                                                        )}
                                                     </p>
                                                     <p className="text-[10px] text-blue-700">
-                                                        Completa los datos para crear el ciudadano en el sistema.
+                                                        {createPartDoc.trim()
+                                                            ? 'Completa los datos para crear el ciudadano en el sistema.'
+                                                            : 'Completa nombres y apellidos para asociarlo sin exigir número de cédula.'}
                                                     </p>
                                                 </div>
                                             </div>
