@@ -492,9 +492,9 @@ export default function ExportsIndex({
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">Fecha Inicial</label>
+                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Fecha Inicial</label>
                             <input
                                 type="date"
                                 value={dateFrom}
@@ -502,12 +502,12 @@ export default function ExportsIndex({
                                     setDateFrom(e.target.value);
                                     setActivePreset('custom');
                                 }}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:border-alcaldia-green outline-none"
+                                className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:border-alcaldia-green focus:ring-2 focus:ring-alcaldia-green/15 outline-none transition-all"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">Fecha Final</label>
+                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Fecha Final</label>
                             <input
                                 type="date"
                                 value={dateTo}
@@ -515,12 +515,12 @@ export default function ExportsIndex({
                                     setDateTo(e.target.value);
                                     setActivePreset('custom');
                                 }}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:border-alcaldia-green outline-none"
+                                className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:border-alcaldia-green focus:ring-2 focus:ring-alcaldia-green/15 outline-none transition-all"
                             />
                         </div>
 
                         <div>
-                            <div className="flex items-center justify-between mb-1">
+                            <div className="flex items-center justify-between mb-1.5">
                                 <label className="block text-xs font-bold text-slate-700">Sede PVD</label>
                                 {!canSelectAnyPoint && userPointId ? (
                                     <span className="inline-flex items-center gap-1 text-[10px] font-bold text-slate-500">
@@ -533,7 +533,7 @@ export default function ExportsIndex({
                                 )}
                             </div>
                             {!canSelectAnyPoint && userPointId ? (
-                                <div className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-800 flex items-center gap-2">
+                                <div className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-100 text-xs font-bold text-slate-800 flex items-center gap-2">
                                     <Building2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                                     <span className="truncate">
                                         {points.find((p) => Number(p.id_punto) === Number(userPointId))?.nombre_punto || 'Sede asignada'}
@@ -543,7 +543,7 @@ export default function ExportsIndex({
                                 <select
                                     value={selectedPoint}
                                     onChange={(e) => setSelectedPoint(e.target.value)}
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 focus:border-alcaldia-green outline-none"
+                                    className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:border-alcaldia-green focus:ring-2 focus:ring-alcaldia-green/15 outline-none transition-all truncate"
                                 >
                                     <option value="">Todas las Sedes PVD (Consolidado Municipal)</option>
                                     {points.map((p) => (
@@ -555,60 +555,24 @@ export default function ExportsIndex({
                             )}
                         </div>
 
-                        {(reportType === 'visitas' || reportType === 'asistencia') && (
-                            <div>
-                                <label className="block text-xs font-bold text-slate-700 mb-1">
-                                    Categoría de Servicio
-                                </label>
-                                <select
-                                    value={selectedCategory}
-                                    onChange={(e) => setSelectedCategory(e.target.value)}
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-700 focus:border-alcaldia-green outline-none"
-                                >
-                                    <option value="">Todas las Categorías</option>
-                                    {categories.map((cat) => (
-                                        <option key={cat.id_categoria} value={cat.id_categoria}>
-                                            {cat.nombre}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
-
-                        {reportType === 'ciudadanos' && (
-                            <div>
-                                <label className="block text-xs font-bold text-slate-700 mb-1">
-                                    Criterio de Filtro
-                                </label>
-                                <select
-                                    value={citizenMode}
-                                    onChange={(e) => setCitizenMode(e.target.value as 'atendidos' | 'nuevos')}
-                                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/40 text-xs font-bold text-slate-800 focus:border-alcaldia-blue outline-none"
-                                >
-                                    <option value="atendidos">Atendidos únicos en el período (sin duplicar)</option>
-                                    <option value="nuevos">Solo registrados nuevos en el período</option>
-                                </select>
-                            </div>
-                        )}
-
                         <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">Formato de Salida</label>
+                            <label className="block text-xs font-bold text-slate-700 mb-1.5">Formato de Salida</label>
                             {reportType === 'asistencia' ? (
-                                <div className="py-2 px-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-black flex items-center justify-center gap-1.5">
-                                    <FileSpreadsheet className="w-4 h-4 text-amber-700" />
-                                    <span>Plantilla Excel GTIC-F-16</span>
+                                <div className="h-10 px-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                    <FileSpreadsheet className="w-4 h-4 text-amber-700 shrink-0" />
+                                    <span className="truncate">Plantilla Excel GTIC-F-16</span>
                                 </div>
                             ) : reportType === 'graficas_pdf' ? (
-                                <div className="py-2 px-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-black flex items-center justify-center gap-1.5">
-                                    <Printer className="w-4 h-4 text-rose-700" />
-                                    <span>PDF (Gráficas e Informe Visual)</span>
+                                <div className="h-10 px-3 rounded-xl border border-rose-300 bg-rose-50 text-rose-900 text-xs font-black flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                    <Printer className="w-4 h-4 text-rose-700 shrink-0" />
+                                    <span className="truncate">PDF (Gráficas e Informe Visual)</span>
                                 </div>
                             ) : (
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
                                         type="button"
                                         onClick={() => setFormat('xlsx')}
-                                        className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all text-center ${
+                                        className={`h-10 px-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center whitespace-nowrap ${
                                             format === 'xlsx'
                                                 ? 'bg-alcaldia-green text-white border-alcaldia-green shadow-xs'
                                                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
@@ -619,18 +583,100 @@ export default function ExportsIndex({
                                     <button
                                         type="button"
                                         onClick={() => setFormat('csv')}
-                                        className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all text-center ${
+                                        className={`h-10 px-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center whitespace-nowrap ${
                                             format === 'csv'
                                                 ? 'bg-alcaldia-green text-white border-alcaldia-green shadow-xs'
                                                 : 'border-slate-200 text-slate-600 hover:bg-slate-50'
                                         }`}
                                     >
-                                        CSV (BigQuery)
+                                        CSV (.csv)
                                     </button>
                                 </div>
                             )}
                         </div>
                     </div>
+
+                    {(reportType === 'visitas' || reportType === 'asistencia') && (
+                        <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-3">
+                            <label className="text-xs font-bold text-slate-700 shrink-0">
+                                Categoría de Servicio:
+                            </label>
+                            <select
+                                value={selectedCategory}
+                                onChange={(e) => setSelectedCategory(e.target.value)}
+                                className="w-full sm:max-w-sm h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:border-alcaldia-green focus:ring-2 focus:ring-alcaldia-green/15 outline-none transition-all"
+                            >
+                                <option value="">Todas las Categorías</option>
+                                {categories.map((cat) => (
+                                    <option key={cat.id_categoria} value={cat.id_categoria}>
+                                        {cat.nombre}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    )}
+
+                    {reportType === 'ciudadanos' && (
+                        <div className="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                                <label className="block text-xs font-bold text-slate-700">
+                                    Criterio de Filtro del Directorio
+                                </label>
+                                <span className="text-[11px] font-medium text-slate-500">
+                                    Define qué personas se incluyen en el archivo
+                                </span>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setCitizenMode('atendidos')}
+                                    className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                        citizenMode === 'atendidos'
+                                            ? 'bg-blue-50/70 border-alcaldia-blue ring-1 ring-alcaldia-blue shadow-xs'
+                                            : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
+                                    }`}
+                                >
+                                    <CheckCircle2
+                                        className={`w-4 h-4 mt-0.5 shrink-0 ${
+                                            citizenMode === 'atendidos' ? 'text-alcaldia-blue' : 'text-slate-300'
+                                        }`}
+                                    />
+                                    <div className="min-w-0">
+                                        <div className="text-xs font-bold text-slate-900">
+                                            Atendidos únicos en el período (sin duplicar)
+                                        </div>
+                                        <div className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                            Personas distintas atendidas en Visitas, Salas o Impresiones. Coincide exacto con el Dashboard.
+                                        </div>
+                                    </div>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setCitizenMode('nuevos')}
+                                    className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                                        citizenMode === 'nuevos'
+                                            ? 'bg-blue-50/70 border-alcaldia-blue ring-1 ring-alcaldia-blue shadow-xs'
+                                            : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
+                                    }`}
+                                >
+                                    <CheckCircle2
+                                        className={`w-4 h-4 mt-0.5 shrink-0 ${
+                                            citizenMode === 'nuevos' ? 'text-alcaldia-blue' : 'text-slate-300'
+                                        }`}
+                                    />
+                                    <div className="min-w-0">
+                                        <div className="text-xs font-bold text-slate-900">
+                                            Solo registrados nuevos en el período
+                                        </div>
+                                        <div className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
+                                            Únicamente ciudadanos creados por primera vez en el sistema dentro de estas fechas.
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Subsección exclusiva para Listado GTIC-F-16 */}
                     {reportType === 'asistencia' && (
