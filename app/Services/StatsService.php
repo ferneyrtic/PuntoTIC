@@ -1198,8 +1198,8 @@ class StatsService
             $text = mb_strtolower(str_replace("\u{00A0}", ' ', trim(($row->servicio ?? '') . ' ' . ($row->servicio_texto ?? ''))));
 
             $targetCat = match (true) {
-                str_contains($text, 'informática') || str_contains($text, 'informatica') || str_contains($text, 'internet') || str_contains($text, 'entretenimiento') || str_contains($text, 'emisora') || str_contains($text, 'navegaci') => $catByKey['conectividad'],
-                str_contains($text, 'capacita') || str_contains($text, 'tarea') || str_contains($text, 'taller') || str_contains($text, 'curso') || str_contains($text, 'formaci') || str_contains($text, 'inducci') => $catByKey['capacitacion'],
+                str_contains($text, 'informática') || str_contains($text, 'informatica') || str_contains($text, 'internet') || str_contains($text, 'entretenimiento') || str_contains($text, 'emisora') || str_contains($text, 'navegaci') || str_contains($text, 'tarea') || str_contains($text, 'refuerzo') => $catByKey['conectividad'],
+                str_contains($text, 'capacita') || str_contains($text, 'taller') || str_contains($text, 'curso') || str_contains($text, 'formaci') || str_contains($text, 'inducci') => $catByKey['capacitacion'],
                 str_contains($text, 'salón') || str_contains($text, 'salon') || str_contains($text, 'sala') || str_contains($text, 'espacio') || str_contains($text, 'reuni') || str_contains($text, 'prestamo') || str_contains($text, 'préstamo') => $catByKey['salas'],
                 str_contains($text, 'gobierno') || str_contains($text, 'trámite') || str_contains($text, 'tramite') || str_contains($text, 'sisben') || str_contains($text, 'dian') || str_contains($text, 'adres') || str_contains($text, 'antecedentes') || str_contains($text, 'impuesto') => $catByKey['tramites'],
                 str_contains($text, 'impres') || str_contains($text, 'copia') || str_contains($text, 'escan') || str_contains($text, 'digitaliz') => $catByKey['impresion'],
@@ -1257,7 +1257,7 @@ class StatsService
         if ($v === '' || $v === 'NULL' || $v === 'NINGUNO' || $v === 'NINGUNA' || $v === 'NINGUNO / GENERAL') {
             return 'Ninguno / General';
         }
-        if (str_contains($v, 'VICTIM') || str_contains($v, 'VÍCTIM')) {
+        if (str_contains($v, 'VICTIM') || str_contains($v, 'VÍCTIM') || str_contains($v, 'HOMICIDIO') || str_contains($v, 'VIOLENCIA') || str_contains($v, 'SECUESTRO') || str_contains($v, 'DESAPARIC') || str_contains($v, 'AMENAZA')) {
             return 'Víctimas del Conflicto';
         }
         if (str_contains($v, 'DESPLAZ')) {
