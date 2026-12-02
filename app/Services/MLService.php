@@ -132,16 +132,29 @@ class MLService
     /**
      * Detecta ciudadanos con alto riesgo de no volver a utilizar los PVD (Churn / Deserción).
      */
-    public function getCitizensAtRiskOfChurn(int $limit = 6): Collection
+    public function getCitizensAtRiskOfChurn(int $limit = 6, ?int $pointId = null, ?string $zona = null): Collection
     {
-        $items = Cache::remember("ml_churn_risk_v2_{$limit}", 300, function () use ($limit) {
+        $cacheKey = 'ml_churn_risk_v3_' . md5(json_encode([$limit, $pointId, $zona]));
+        $items = Cache::remember($cacheKey, 300, function () use ($limit, $pointId, $zona) {
             $thresholdDays = Setting::get('dias_alerta_inactividad', 60);
             $thresholdDate = Carbon::now()->subDays($thresholdDays);
 
-            return Citizen::has('visitas', '>=', 2)
+            $query = Citizen::has('visitas', '>=', 2)
                 ->whereDoesntHave('visitas', function ($q) use ($thresholdDate) {
                     $q->where('created_at', '>=', $thresholdDate);
-                })
+                });
+
+            if ($pointId) {
+                $query->where('id_punto', $pointId);
+            } elseif ($zona && in_array($zona, ['Urbana', 'Rural'], true)) {
+                $zonaPointIds = \App\Models\Point::where('zona', $zona)
+                    ->where('activo', true)
+                    ->pluck('id_punto')
+                    ->toArray();
+                $query->whereIn('id_punto', ! empty($zonaPointIds) ? $zonaPointIds : [-1]);
+            }
+
+            return $query
                 ->with(['punto', 'visitas' => fn($q) => $q->latest()->limit(1)])
                 ->withCount('visitas')
                 ->orderByDesc('visitas_count')

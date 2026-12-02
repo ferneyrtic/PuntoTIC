@@ -236,7 +236,7 @@ class DashboardController extends Controller
             'fecha_hasta' => $fechaHasta,
         ]);
 
-        $churnAlerts = $this->mlService->getCitizensAtRiskOfChurn(5);
+        $churnAlerts = $this->mlService->getCitizensAtRiskOfChurn(5, $pointId, $zona);
         $tomorrowLoad = $this->mlService->predictTomorrowLoad($pointId);
 
         $allPoints = collect(Cache::remember('dashboard_active_points_v1', 600, function () {

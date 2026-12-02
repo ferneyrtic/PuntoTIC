@@ -62,7 +62,7 @@ class ExportController extends Controller
         $filtros = $request->only(['fecha_desde', 'fecha_hasta', 'id_punto', 'id_categoria']);
 
         $user = $request->user();
-        $canExportAll = $user && ($user->hasRole('Administrador') || $user->puede_exportar_todas_sedes);
+        $canExportAll = $user && $user->tieneAlcanceGlobal();
         if (! $canExportAll && $user?->id_punto) {
             $filtros['id_punto'] = $user->id_punto;
         }
@@ -82,7 +82,7 @@ class ExportController extends Controller
         $eventoTema = $request->get('evento_tema');
 
         $user = $request->user();
-        $canExportAll = $user && ($user->hasRole('Administrador') || $user->puede_exportar_todas_sedes);
+        $canExportAll = $user && $user->tieneAlcanceGlobal();
         if (! $canExportAll && $user?->id_punto) {
             $filtros['id_punto'] = $user->id_punto;
         }
