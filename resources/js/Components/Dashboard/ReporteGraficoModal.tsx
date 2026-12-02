@@ -241,12 +241,81 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                     className="flex-1 p-4 sm:p-6 overflow-y-auto bg-slate-200/90 flex flex-col items-center gap-6"
                 >
                     {/* ========================================================= */}
-                    {/* PÁGINA 1: SOLO GRÁFICAS (AFLUENCIA + SEDES/GÉNERO)        */}
+                    {/* PÁGINA 1: RESUMEN EJECUTIVO + AFLUENCIA + SEDES/GÉNERO    */}
                     {/* ========================================================= */}
-                    <div className="a4-page bg-white w-[800px] p-8 rounded-2xl shadow-lg border border-slate-300 text-slate-900 font-sans shrink-0">
+                    <div className="a4-page bg-white w-[800px] p-7 rounded-2xl shadow-lg border border-slate-300 text-slate-900 font-sans shrink-0">
+                        {/* CABECERA EJECUTIVA */}
+                        <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700">
+                                    Alcaldía de Acacías · Puntos Vive Digital
+                                </p>
+                                <h2 className="text-base font-black text-slate-900 leading-tight">
+                                    Reporte Gráfico de Gestión — {scope?.nombre || 'Red PVD'}
+                                </h2>
+                                <p className="text-[11px] text-slate-500 font-medium">
+                                    Período: <strong className="text-slate-700">{periodo?.label || periodo?.key || 'Actual'}</strong> · Generado por {user?.name || 'Gestor PVD'}
+                                </p>
+                            </div>
+                            <div className="text-right">
+                                <span className="inline-block text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+                                    Atenciones vs. Ciudadanos Únicos
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* TARJETAS KPI CLAVE */}
+                        <div className="grid grid-cols-4 gap-2.5 mb-4">
+                            <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                <p className="text-[9.5px] font-bold uppercase text-emerald-800">Atenciones Totales</p>
+                                <p className="text-lg font-black text-emerald-950 leading-tight mt-0.5">
+                                    {(kpis?.visitas_periodo || 0).toLocaleString('es-CO')}
+                                </p>
+                                <p className="text-[9.5px] text-emerald-700 font-medium mt-0.5">
+                                    Usos y servicios prestados
+                                </p>
+                            </div>
+
+                            <div className="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                                <p className="text-[9.5px] font-bold uppercase text-blue-800">Ciudadanos Únicos</p>
+                                <p className="text-lg font-black text-blue-950 leading-tight mt-0.5">
+                                    {(kpis?.ciudadanos_unicos || 0).toLocaleString('es-CO')}
+                                </p>
+                                <p className="text-[9.5px] text-blue-700 font-medium mt-0.5">
+                                    {kpis?.visitas_periodo > 0 && kpis?.ciudadanos_unicos > 0
+                                        ? `${(kpis.visitas_periodo / kpis.ciudadanos_unicos).toFixed(1)} atenc./persona`
+                                        : 'Personas distintas atendidas'}
+                                </p>
+                            </div>
+
+                            <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                                <p className="text-[9.5px] font-bold uppercase text-amber-800">Servicio Más Ofertado</p>
+                                <p className="text-xs font-black text-amber-950 leading-tight mt-1 line-clamp-2" title={dataTramites[0]?.fullName || dataCategorias[0]?.fullName || ''}>
+                                    {dataTramites[0]?.fullName || dataCategorias[0]?.fullName || 'Sin registros'}
+                                </p>
+                                <p className="text-[9.5px] text-amber-700 font-semibold mt-0.5">
+                                    {dataTramites[0]
+                                        ? `${dataTramites[0].total} atenciones`
+                                        : dataCategorias[0]
+                                            ? `${dataCategorias[0].visitas} atenciones`
+                                            : '—'}
+                                </p>
+                            </div>
+
+                            <div className="p-2.5 rounded-xl bg-violet-50/70 border border-violet-200">
+                                <p className="text-[9.5px] font-bold uppercase text-violet-800">Préstamo de Salas</p>
+                                <p className="text-lg font-black text-violet-950 leading-tight mt-0.5">
+                                    {dependencia_salas?.total_eventos || 0} <span className="text-xs font-bold">eventos</span>
+                                </p>
+                                <p className="text-[9.5px] text-violet-700 font-medium mt-0.5">
+                                    {dependencia_salas?.total_asistentes || 0} asistentes · {dependencia_impresiones?.total_impresiones || 0} impres.
+                                </p>
+                            </div>
+                        </div>
+
                         {/* GRÁFICA 1: AFLUENCIA TEMPORAL */}
-                        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 mb-5">
-                            <div className="flex items-center justify-between mb-2">
+                        <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 mb-4">
+                            <div className="flex items-center justify-between mb-1.5">
                                 <h3 className="text-xs font-black text-slate-800 uppercase tracking-tight">
                                     1. Afluencia y Demanda Temporal
                                 </h3>
@@ -254,8 +323,8 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     {chart_serie?.length || 0} puntos en el período
                                 </span>
                             </div>
-                            <div className="h-48 w-full flex items-center justify-center">
-                                <BarChart width={736} height={190} data={chart_serie} margin={{ top: 8, right: 15, left: -20, bottom: 0 }}>
+                            <div className="h-40 w-full flex items-center justify-center">
+                                <BarChart width={736} height={158} data={chart_serie} margin={{ top: 8, right: 15, left: -20, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                                     <XAxis dataKey="dia" stroke="#64748B" fontSize={9.5} tickLine={false} />
                                     <YAxis stroke="#64748B" fontSize={9.5} tickLine={false} allowDecimals={false} />

@@ -928,18 +928,12 @@ class StatsService
             return mb_convert_case(mb_strtolower(str_replace('_', ' ', $v)), MB_CASE_TITLE, 'UTF-8');
         }, 'ocupacion', 8);
 
-        // 6. Demografía por Grupo Poblacional
-        $poblacionalDist = $buildDist(function (?string $raw): string {
-            $v = mb_strtoupper(trim((string) $raw));
-            if ($v === '' || $v === 'NULL' || $v === 'NINGUNO' || $v === 'NINGUNA') return 'Ninguno';
-            if (str_contains($v, 'DESPLAZ')) return 'Desplazados';
-            if (str_contains($v, 'DISCAPAC')) return 'Personas con Discapacidad';
-            if ($v === 'MADRESC' || str_contains($v, 'MADRE CABEZA')) return 'Madres Cabeza de Hogar';
-            if (str_contains($v, 'MIGRANT')) return 'Migrantes';
-            if (str_contains($v, 'VICTIM') || str_contains($v, 'VÍCTIM')) return 'Víctima del Conflicto';
-            if (str_contains($v, 'LGTB') || str_contains($v, 'LGBT')) return 'Comunidad LGBTIQ+';
-            return mb_convert_case(mb_strtolower($v), MB_CASE_TITLE, 'UTF-8');
-        }, 'g_poblacional', 8);
+        // 6. Demografía por Grupo Poblacional (estandarizada entre histórico y nuevo formulario)
+        $poblacionalDist = $buildDist(
+            fn (?string $raw) => $this->normalizeGrupoPoblacional($raw),
+            'g_poblacional',
+            8
+        );
 
         // 7. Demografía por Zona de Origen (Normalización insensible a URBANO/RURAL)
         $zonaOrigen = [
@@ -1041,12 +1035,7 @@ class StatsService
             ->toArray();
 
         $poblacional = $trainingCitizens
-            ->groupBy(function ($c) {
-                $v = trim((string) ($c->g_poblacional ?? ''));
-                if ($v === '' || mb_strtoupper($v) === 'NULL') return 'Ninguno / General';
-                if (str_contains(mb_strtolower($v), 'victim') || str_contains(mb_strtolower($v), 'víctim')) return 'Víctimas del Conflicto';
-                return mb_convert_case(mb_strtolower($v), MB_CASE_TITLE, 'UTF-8');
-            })
+            ->groupBy(fn ($c) => $this->normalizeGrupoPoblacional($c->g_poblacional ?? null))
             ->map(fn ($group, $label) => [
                 'nombre' => $label,
                 'total' => $group->count(),
@@ -1256,5 +1245,43 @@ class StatsService
             ->sortByDesc('total_visitas')
             ->values()
             ->toArray();
+    }
+
+    /**
+     * Estandariza los valores de grupo poblacional combinando registros históricos
+     * (e.g. "Victimas", "Desplazados", "MADRESC") y opciones del formulario actual.
+     */
+    private function normalizeGrupoPoblacional(?string $raw): string
+    {
+        $v = mb_strtoupper(trim((string) $raw));
+        if ($v === '' || $v === 'NULL' || $v === 'NINGUNO' || $v === 'NINGUNA' || $v === 'NINGUNO / GENERAL') {
+            return 'Ninguno / General';
+        }
+        if (str_contains($v, 'VICTIM') || str_contains($v, 'VÍCTIM')) {
+            return 'Víctimas del Conflicto';
+        }
+        if (str_contains($v, 'DESPLAZ')) {
+            return 'Población Desplazada';
+        }
+        if (str_contains($v, 'DISCAPAC')) {
+            return 'Personas con Discapacidad';
+        }
+        if ($v === 'MADRESC' || str_contains($v, 'MADRE') || str_contains($v, 'GESTANT')) {
+            return 'Madres / Gestantes';
+        }
+        if (str_contains($v, 'MIGRANT')) {
+            return 'Población Migrante';
+        }
+        if (str_contains($v, 'LGTB') || str_contains($v, 'LGBT')) {
+            return 'Comunidad LGBTIQ+';
+        }
+        if (str_contains($v, 'ADULTO MAYOR') || str_contains($v, 'TERCERA EDAD')) {
+            return 'Adulto Mayor';
+        }
+        if (str_contains($v, 'NIÑ') || str_contains($v, 'JOVEN') || str_contains($v, 'JUVEN') || str_contains($v, 'INFANC')) {
+            return 'Niñez y Juventud';
+        }
+
+        return mb_convert_case(mb_strtolower(str_replace('_', ' ', $v)), MB_CASE_TITLE, 'UTF-8');
     }
 }
