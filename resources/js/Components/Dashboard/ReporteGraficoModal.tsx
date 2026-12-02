@@ -19,6 +19,7 @@ import {
     Cell,
     PieChart,
     Pie,
+    LabelList,
 } from 'recharts';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -324,12 +325,14 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                 </span>
                             </div>
                             <div className="h-40 w-full flex items-center justify-center">
-                                <BarChart width={736} height={158} data={chart_serie} margin={{ top: 8, right: 15, left: -20, bottom: 0 }}>
+                                <BarChart width={736} height={158} data={chart_serie} margin={{ top: 18, right: 15, left: -20, bottom: 0 }}>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                                     <XAxis dataKey="dia" stroke="#64748B" fontSize={9.5} tickLine={false} />
                                     <YAxis stroke="#64748B" fontSize={9.5} tickLine={false} allowDecimals={false} />
                                     <Tooltip formatter={(value: any) => [`${value} atenciones`, 'Visitas']} />
-                                    <Bar dataKey="visitas" fill="#059669" radius={[4, 4, 0, 0]} />
+                                    <Bar dataKey="visitas" fill="#059669" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                                        <LabelList dataKey="visitas" position="top" fill="#0f172a" fontSize={9} fontWeight={700} formatter={(v: any) => (v > 0 ? v : '')} />
+                                    </Bar>
                                 </BarChart>
                             </div>
                         </div>
@@ -465,16 +468,17 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                         height={230}
                                         data={dataCategorias}
                                         layout="vertical"
-                                        margin={{ top: 5, right: 30, left: 10, bottom: 0 }}
+                                        margin={{ top: 5, right: 55, left: 10, bottom: 0 }}
                                     >
                                         <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
                                         <XAxis type="number" fontSize={9.5} stroke="#64748B" allowDecimals={false} />
                                         <YAxis dataKey="name" type="category" fontSize={9.5} stroke="#475569" width={220} tickLine={false} />
                                         <Tooltip formatter={(val: any) => [`${val} visitas`, 'Total']} />
-                                        <Bar dataKey="visitas" radius={[0, 4, 4, 0]}>
+                                        <Bar dataKey="visitas" radius={[0, 4, 4, 0]} isAnimationActive={false}>
                                             {dataCategorias.map((entry: any, idx: number) => (
                                                 <Cell key={`cell-cat-${idx}`} fill={entry.color || '#0d9488'} />
                                             ))}
+                                            <LabelList dataKey="visitas" position="right" fill="#0f172a" fontSize={10} fontWeight={800} />
                                         </Bar>
                                     </BarChart>
                                 ) : (
@@ -500,13 +504,15 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                         height={230}
                                         data={dataTramites}
                                         layout="vertical"
-                                        margin={{ top: 5, right: 30, left: 10, bottom: 0 }}
+                                        margin={{ top: 5, right: 55, left: 10, bottom: 0 }}
                                     >
                                         <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
                                         <XAxis type="number" fontSize={9.5} stroke="#64748B" allowDecimals={false} />
                                         <YAxis dataKey="name" type="category" fontSize={9.5} stroke="#475569" width={220} tickLine={false} />
                                         <Tooltip formatter={(val: any) => [`${val} atenciones`, 'Total']} />
-                                        <Bar dataKey="total" fill="#2563eb" radius={[0, 4, 4, 0]} />
+                                        <Bar dataKey="total" fill="#2563eb" radius={[0, 4, 4, 0]} isAnimationActive={false}>
+                                            <LabelList dataKey="total" position="right" fill="#0f172a" fontSize={10} fontWeight={800} />
+                                        </Bar>
                                     </BarChart>
                                 ) : (
                                     <div className="text-xs text-slate-400 py-8">Sin trámites registrados en el período</div>
@@ -526,7 +532,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     5. Préstamo de Salas (Aforo por Actividad)
                                 </h3>
                                 <span className="text-[10px] font-bold text-slate-500">
-                                    {dependencia_salas?.total_eventos || 0} eventos
+                                    {dependencia_salas?.total_eventos || 0} eventos · {dependencia_salas?.total_asistentes || 0} asistentes
                                 </span>
                             </div>
                             <div className="h-56 w-full flex items-center justify-center">
@@ -535,13 +541,15 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                         width={736}
                                         height={210}
                                         data={dataSalas}
-                                        margin={{ top: 8, right: 15, left: -15, bottom: 0 }}
+                                        margin={{ top: 20, right: 15, left: -15, bottom: 0 }}
                                     >
                                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                                         <XAxis dataKey="name" interval={0} fontSize={9.5} stroke="#475569" tickLine={false} />
                                         <YAxis fontSize={9.5} stroke="#64748B" allowDecimals={false} />
                                         <Tooltip formatter={(val: any) => [`${val} asistentes`, 'Asistencia']} />
-                                        <Bar dataKey="asistentes" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                                        <Bar dataKey="asistentes" fill="#8b5cf6" radius={[4, 4, 0, 0]} isAnimationActive={false}>
+                                            <LabelList dataKey="asistentes" position="top" fill="#0f172a" fontSize={10} fontWeight={800} formatter={(v: any) => `${v} asist.`} />
+                                        </Bar>
                                     </BarChart>
                                 ) : (
                                     <div className="text-xs text-slate-400 py-8">Sin registros de salas en el período</div>
@@ -564,16 +572,17 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     width={736}
                                     height={210}
                                     data={dataEdades}
-                                    margin={{ top: 8, right: 15, left: -15, bottom: 5 }}
+                                    margin={{ top: 20, right: 15, left: -15, bottom: 5 }}
                                 >
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                                     <XAxis dataKey="name" interval={0} tick={renderAgeCustomTick} tickLine={false} />
                                     <YAxis fontSize={9.5} stroke="#64748B" allowDecimals={false} />
                                     <Tooltip formatter={(val: any) => [`${val} ciudadanos`, 'Población']} />
-                                    <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                                    <Bar dataKey="value" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                                         {dataEdades.map((_, idx) => (
                                             <Cell key={`cell-edad-${idx}`} fill={EDAD_COLORS[idx % EDAD_COLORS.length]} />
                                         ))}
+                                        <LabelList dataKey="value" position="top" fill="#0f172a" fontSize={10} fontWeight={800} />
                                     </Bar>
                                 </BarChart>
                             </div>
@@ -615,6 +624,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                 const chartData = sec.items.slice(0, 6).map((item: any) => ({
                                     name: item.nombre && item.nombre.length > 26 ? item.nombre.substring(0, 24) + '...' : item.nombre,
                                     total: item.total,
+                                    label: item.porcentaje !== undefined ? `${item.total} (${item.porcentaje}%)` : `${item.total}`,
                                 }));
                                 return (
                                     <div key={sec.title} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
@@ -632,13 +642,15 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                                 height={155}
                                                 data={chartData}
                                                 layout="vertical"
-                                                margin={{ top: 2, right: 25, left: 10, bottom: 2 }}
+                                                margin={{ top: 2, right: 75, left: 10, bottom: 2 }}
                                             >
                                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
                                                 <XAxis type="number" fontSize={9} stroke="#64748B" allowDecimals={false} />
                                                 <YAxis dataKey="name" type="category" fontSize={9} stroke="#475569" width={190} tickLine={false} />
                                                 <Tooltip formatter={(val: any) => [`${val} ciudadanos`, 'Total']} />
-                                                <Bar dataKey="total" fill={sec.color} radius={[0, 4, 4, 0]} />
+                                                <Bar dataKey="total" fill={sec.color} radius={[0, 4, 4, 0]} isAnimationActive={false}>
+                                                    <LabelList dataKey="label" position="right" fill="#0f172a" fontSize={9.5} fontWeight={800} />
+                                                </Bar>
                                             </BarChart>
                                         ) : (
                                             <div className="text-xs text-slate-400 py-6 text-center">Sin datos en el período</div>
