@@ -26,7 +26,13 @@ class PrestamosExport implements FromCollection, WithHeadings, WithMapping, With
         $orderCol = in_array('id', $cols, true) ? 'id' : 'id_prestamo';
 
         return RoomLoan::with(['ciudadano', 'punto', 'gestor'])
+            ->withCount('participantes')
             ->dateBetween($this->filters['fecha_desde'] ?? null, $this->filters['fecha_hasta'] ?? null)
+            ->when(
+                ! empty($this->filters['estado']),
+                fn ($q) => $q->where('estado', $this->filters['estado']),
+                fn ($q) => $q->whereNotIn('estado', ['Pendiente', 'Cancelado', 'Rechazado'])
+            )
             ->when($this->filters['id_punto'] ?? null, fn($q, $p) => $q->where(function($sub) use ($p) {
                 $sub->where('id_punto', $p)->orWhere('id_puntos', $p);
             }))
@@ -42,8 +48,8 @@ class PrestamosExport implements FromCollection, WithHeadings, WithMapping, With
     {
         return [
             'A' => 14, 'B' => 30, 'C' => 18, 'D' => 16, 'E' => 28,
-            'F' => 28, 'G' => 14, 'H' => 16, 'I' => 14, 'J' => 14,
-            'K' => 16, 'L' => 38, 'M' => 26, 'N' => 22,
+            'F' => 28, 'G' => 22, 'H' => 16, 'I' => 16, 'J' => 14,
+            'K' => 14, 'L' => 16, 'M' => 38, 'N' => 26, 'O' => 22,
         ];
     }
 
@@ -56,7 +62,8 @@ class PrestamosExport implements FromCollection, WithHeadings, WithMapping, With
             'Teléfono Contacto',
             'Punto Vive Digital',
             'Tipo de Actividad',
-            'N° Asistentes',
+            'Participantes Registrados',
+            'Aforo Estimado',
             'Fecha Préstamo',
             'Hora Inicio',
             'Hora Fin',
@@ -92,6 +99,7 @@ class PrestamosExport implements FromCollection, WithHeadings, WithMapping, With
             $p->ciudadano?->telefono ?? ($p->telefono ?: 'N/A'),
             $puntoNombre,
             $p->tipo_actividad ?: ($p->tipo_prestamo ?: 'Reunión comunitaria'),
+            (int) ($p->participantes_count ?? 0),
             $p->num_asistentes ?? 1,
             $fechaPrestamo,
             $p->hora_inicio ?: 'N/A',

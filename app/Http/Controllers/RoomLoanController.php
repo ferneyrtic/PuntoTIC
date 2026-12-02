@@ -78,6 +78,11 @@ class RoomLoanController extends Controller
             ->pluck('tipo_actividad');
 
         $gestores = \App\Models\User::where('activo', true)
+            ->where('email', 'not like', 'test_%')
+            ->where('name', 'not like', '%Prueba%')
+            ->where(function ($q) {
+                $q->whereNull('names')->orWhere('names', 'not like', '%Prueba%');
+            })
             ->whereHas('roles', fn($r) => $r->whereIn('name', [
                 'Gestor', 'Gestor PVD', 'Gestor Aula Digital', 'Gestor Global',
                 'Coordinador', 'Coordinador General', 'Coordinador PVD', 'Coordinador Aula Digital', 'Administrador'

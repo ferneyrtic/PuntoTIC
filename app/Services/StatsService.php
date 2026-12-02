@@ -37,7 +37,7 @@ class StatsService
             ->leftJoinSub($participantsSub, 'psp_counts', function ($join) {
                 $join->on(DB::raw('COALESCE(prestamo_sala.id_prestamo, prestamo_sala.id)'), '=', 'psp_counts.id_prestamo');
             })
-            ->whereNotIn('prestamo_sala.estado', ['Cancelado', 'Rechazado']);
+            ->whereNotIn('prestamo_sala.estado', ['Pendiente', 'Cancelado', 'Rechazado']);
     }
 
     /**

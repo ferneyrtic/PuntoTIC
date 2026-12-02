@@ -64,16 +64,24 @@ class ProductivityService
         }
         $totalNuevosCiudadanos = (clone $ciudadanosQuery)->count();
 
-        // C. Préstamos de Sala
-        $prestamosQuery = RoomLoan::whereBetween('created_at', [$desde, $hasta]);
+        // C. Préstamos de Sala (alineado con StatsService: fecha efectiva, excluye Pendiente/Cancelado/Rechazado y cuenta participantes reales)
+        $prestamosQuery = RoomLoan::dateBetween($desde->toDateString(), $hasta->toDateString())
+            ->whereNotIn('estado', ['Pendiente', 'Cancelado', 'Rechazado']);
         if ($gestorId) {
-            $prestamosQuery->where('id_gestor', $gestorId);
+            $prestamosQuery->where(function ($sub) use ($gestorId) {
+                $sub->where('id_gestor', $gestorId)->orWhere('id_gestores', $gestorId);
+            });
         }
         if ($idPunto) {
-            $prestamosQuery->where('id_punto', $idPunto);
+            $prestamosQuery->where(function ($sub) use ($idPunto) {
+                $sub->where('id_punto', $idPunto)->orWhere('id_puntos', $idPunto);
+            });
         }
         $totalPrestamos = (clone $prestamosQuery)->count();
-        $totalAforoPrestamos = (clone $prestamosQuery)->sum('num_asistentes') ?? 0;
+        $loanIds = (clone $prestamosQuery)->get(['id', 'id_prestamo'])->map(fn ($l) => $l->id_prestamo ?? $l->id)->filter()->values()->all();
+        $totalAforoPrestamos = empty($loanIds)
+            ? 0
+            : DB::table('prestamo_sala_participantes')->whereIn('id_prestamo', $loanIds)->count();
 
         // D. Impresiones
         $impresionesQuery = PrintRecord::whereBetween('created_at', [$desde, $hasta]);
@@ -175,6 +183,11 @@ class ProductivityService
             'Coordinador General',
         ])
             ->where('activo', true)
+            ->where('email', 'not like', 'test_%')
+            ->where('name', 'not like', '%Prueba%')
+            ->where(function ($q) {
+                $q->whereNull('names')->orWhere('names', 'not like', '%Prueba%');
+            })
             ->with('punto:id_punto,nombre_punto,zona')
             ->orderBy('name')
             ->get(['id', 'name', 'documento', 'email', 'cargo', 'id_punto'])
