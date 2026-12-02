@@ -235,6 +235,39 @@ class ListadoAsistenciaExport
      */
     protected function obtenerAsistentes(): array
     {
+        if ($this->asistentesUnicos && empty($this->filters['id_categoria'])) {
+            $pointIds = ! empty($this->filters['id_punto']) ? [(int) $this->filters['id_punto']] : null;
+            $ids = Citizen::attendedInPeriodIds(
+                $this->filters['fecha_desde'] ?? null,
+                $this->filters['fecha_hasta'] ?? null,
+                $pointIds
+            );
+
+            if (empty($ids)) {
+                return [];
+            }
+
+            $pkCol = in_array('id', Citizen::getTableColumns(), true) ? 'id' : 'id_form_pvd';
+
+            return DB::table('form_pvd')
+                ->leftJoin('tipo_id', 'form_pvd.id_tipo', '=', 'tipo_id.id_tipo')
+                ->whereIn("form_pvd.{$pkCol}", $ids)
+                ->select([
+                    'form_pvd.id_form_pvd',
+                    'form_pvd.documento',
+                    'form_pvd.nombres',
+                    'form_pvd.apellidos',
+                    'form_pvd.ocupacion',
+                    'form_pvd.telefono',
+                    'form_pvd.correo',
+                    'tipo_id.sigla as tipo_doc_codigo',
+                    'tipo_id.nombre_tipo as tipo_doc_nombre',
+                ])
+                ->orderBy('form_pvd.nombres', 'asc')
+                ->get()
+                ->all();
+        }
+
         $query = DB::table('visitas')
             ->join('form_pvd', 'visitas.id_form_pvd', '=', 'form_pvd.id_form_pvd')
             ->leftJoin('tipo_id', 'form_pvd.id_tipo', '=', 'tipo_id.id_tipo');

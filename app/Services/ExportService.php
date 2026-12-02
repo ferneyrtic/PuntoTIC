@@ -528,14 +528,24 @@ class ExportService
                 }
             });
         }
-        if (! empty($filters['fecha_desde'])) {
-            $query->where('c.created_at', '>=', $this->normalizeDateBoundary((string) $filters['fecha_desde'], '00:00:00'));
-        }
-        if (! empty($filters['fecha_hasta'])) {
-            $query->where('c.created_at', '<=', $this->normalizeDateBoundary((string) $filters['fecha_hasta'], '23:59:59'));
-        }
-        if (! empty($filters['id_punto'])) {
-            $query->where('c.id_punto', $filters['id_punto']);
+        if (($filters['modo_ciudadanos'] ?? 'nuevos') === 'atendidos') {
+            $pointIds = ! empty($filters['id_punto']) ? [(int) $filters['id_punto']] : null;
+            $attendedIds = Citizen::attendedInPeriodIds(
+                $filters['fecha_desde'] ?? null,
+                $filters['fecha_hasta'] ?? null,
+                $pointIds
+            );
+            $query->whereIn("c.{$citizenPkCol}", empty($attendedIds) ? [-1] : $attendedIds);
+        } else {
+            if (! empty($filters['fecha_desde'])) {
+                $query->where('c.created_at', '>=', $this->normalizeDateBoundary((string) $filters['fecha_desde'], '00:00:00'));
+            }
+            if (! empty($filters['fecha_hasta'])) {
+                $query->where('c.created_at', '<=', $this->normalizeDateBoundary((string) $filters['fecha_hasta'], '23:59:59'));
+            }
+            if (! empty($filters['id_punto'])) {
+                $query->where('c.id_punto', $filters['id_punto']);
+            }
         }
         if (! empty($filters['zona'])) {
             $query->where('c.zona', $filters['zona']);

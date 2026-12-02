@@ -138,6 +138,9 @@ export default function ExportsIndex({
     const [asistentesUnicos, setAsistentesUnicos] = useState(true);
     const [incluirFirma, setIncluirFirma] = useState(true);
 
+    // Alcance del Directorio de Ciudadanos: atendidos únicos en el período (149) vs nuevos inscritos (22)
+    const [citizenMode, setCitizenMode] = useState<'atendidos' | 'nuevos'>('atendidos');
+
     // Columnas disponibles para Reporte General de Visitas
     const defaultVisitsColumns = [
         { id: 'documento', label: 'N° Documento Cédula', group: 'Identificación' },
@@ -277,6 +280,9 @@ export default function ExportsIndex({
                 alert('Selecciona al menos una columna para generar el reporte.');
                 return;
             }
+            if (reportType === 'ciudadanos') {
+                params.append('modo_ciudadanos', citizenMode);
+            }
             activeSelectedColumns.forEach((col) => params.append('columnas[]', col));
         }
 
@@ -359,7 +365,7 @@ export default function ExportsIndex({
                         >
                             <Users className={`w-6 h-6 mb-2 ${reportType === 'ciudadanos' ? 'text-alcaldia-blue' : 'text-slate-500'}`} />
                             <div className="text-xs font-bold text-slate-900">Directorio Ciudadanos</div>
-                            <div className="text-[11px] text-slate-500 mt-1">Padrón de ciudadanos y contador histórico</div>
+                            <div className="text-[11px] text-slate-500 mt-1">Únicos atendidos en el período o nuevos inscritos</div>
                         </button>
 
                         {/* 4. Préstamos */}
@@ -565,6 +571,22 @@ export default function ExportsIndex({
                                             {cat.nombre}
                                         </option>
                                     ))}
+                                </select>
+                            </div>
+                        )}
+
+                        {reportType === 'ciudadanos' && (
+                            <div>
+                                <label className="block text-xs font-bold text-slate-700 mb-1">
+                                    Criterio de Filtro
+                                </label>
+                                <select
+                                    value={citizenMode}
+                                    onChange={(e) => setCitizenMode(e.target.value as 'atendidos' | 'nuevos')}
+                                    className="w-full px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/40 text-xs font-bold text-slate-800 focus:border-alcaldia-blue outline-none"
+                                >
+                                    <option value="atendidos">Atendidos únicos en el período (sin duplicar)</option>
+                                    <option value="nuevos">Solo registrados nuevos en el período</option>
                                 </select>
                             </div>
                         )}

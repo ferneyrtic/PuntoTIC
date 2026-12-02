@@ -109,15 +109,28 @@ class CiudadanosExport implements FromCollection, WithHeadings, WithMapping, Wit
 
     public function collection(): Enumerable
     {
-        return Citizen::with(['tipoDocumento', 'punto'])
+        $modo = $this->filters['modo_ciudadanos'] ?? 'nuevos';
+        $query = Citizen::with(['tipoDocumento', 'punto'])
             ->withCount('visitas')
-            ->when(! empty($this->filters['fecha_desde']), fn ($q) => $q->whereDate('created_at', '>=', $this->filters['fecha_desde']))
-            ->when(! empty($this->filters['fecha_hasta']), fn ($q) => $q->whereDate('created_at', '<=', $this->filters['fecha_hasta']))
             ->search($this->filters['search'] ?? null)
-            ->filterByPoint($this->filters['id_punto'] ?? null)
-            ->filterByZone($this->filters['zona'] ?? null)
-            ->latest('created_at')
-            ->get();
+            ->filterByZone($this->filters['zona'] ?? null);
+
+        if ($modo === 'atendidos') {
+            $pkCol = in_array('id', Citizen::getTableColumns(), true) ? 'id' : 'id_form_pvd';
+            $pointIds = ! empty($this->filters['id_punto']) ? [(int) $this->filters['id_punto']] : null;
+            $ids = Citizen::attendedInPeriodIds(
+                $this->filters['fecha_desde'] ?? null,
+                $this->filters['fecha_hasta'] ?? null,
+                $pointIds
+            );
+            $query->whereIn($pkCol, empty($ids) ? [-1] : $ids);
+        } else {
+            $query->when(! empty($this->filters['fecha_desde']), fn ($q) => $q->whereDate('created_at', '>=', $this->filters['fecha_desde']))
+                ->when(! empty($this->filters['fecha_hasta']), fn ($q) => $q->whereDate('created_at', '<=', $this->filters['fecha_hasta']))
+                ->filterByPoint($this->filters['id_punto'] ?? null);
+        }
+
+        return $query->latest('created_at')->get();
     }
 
     public function headings(): array

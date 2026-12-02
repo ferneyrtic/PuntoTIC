@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class Citizen extends Model
@@ -248,5 +249,51 @@ class Citizen extends Model
         return $query->whereDoesntHave('visitas', function (Builder $q) use ($threshold) {
             $q->where('created_at', '>=', $threshold);
         });
+    }
+
+    /**
+     * Devuelve los IDs únicos de ciudadanos atendidos en el período y ámbito dados,
+     * combinando Visitas individuales, participantes reales de Salas (no pendientes/cancelados)
+     * y registros de Impresiones — idéntico al KPI Ciudadanos Únicos / Demografía.
+     */
+    public static function attendedInPeriodIds(?string $from, ?string $to, ?array $pointIds = null): array
+    {
+        $fromDate = $from ? substr(trim($from), 0, 10) : null;
+        $toDate = $to ? substr(trim($to), 0, 10) : null;
+        $fromDt = $fromDate ? $fromDate.' 00:00:00' : null;
+        $toDt = $toDate ? $toDate.' 23:59:59' : null;
+
+        $visitIds = DB::table('visitas')
+            ->when($pointIds, fn ($q) => $q->whereIn('id_punto', $pointIds))
+            ->when($fromDt, fn ($q) => $q->where('created_at', '>=', $fromDt))
+            ->when($toDt, fn ($q) => $q->where('created_at', '<=', $toDt))
+            ->whereNotNull('id_form_pvd')
+            ->distinct()
+            ->pluck('id_form_pvd');
+
+        $dateLoanCol = DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))');
+        $loanIds = DB::table('prestamo_sala_participantes as psp')
+            ->join('prestamo_sala as ps', DB::raw('COALESCE(ps.id_prestamo, ps.id)'), '=', 'psp.id_prestamo')
+            ->whereNotIn('ps.estado', ['Pendiente', 'Cancelado', 'Rechazado'])
+            ->when($pointIds, function ($q) use ($pointIds) {
+                $q->where(function ($sub) use ($pointIds) {
+                    $sub->whereIn('ps.id_punto', $pointIds)->orWhereIn('ps.id_puntos', $pointIds);
+                });
+            })
+            ->when($fromDate, fn ($q) => $q->where($dateLoanCol, '>=', $fromDate))
+            ->when($toDate, fn ($q) => $q->where($dateLoanCol, '<=', $toDate))
+            ->whereNotNull('psp.id_form_pvd')
+            ->distinct()
+            ->pluck('psp.id_form_pvd');
+
+        $printIds = DB::table('registro_impresion')
+            ->when($pointIds, fn ($q) => $q->whereIn('id_punto', $pointIds))
+            ->when($fromDt, fn ($q) => $q->where('created_at', '>=', $fromDt))
+            ->when($toDt, fn ($q) => $q->where('created_at', '<=', $toDt))
+            ->whereNotNull('id_form_pvd')
+            ->distinct()
+            ->pluck('id_form_pvd');
+
+        return $visitIds->merge($loanIds)->merge($printIds)->unique()->values()->all();
     }
 }

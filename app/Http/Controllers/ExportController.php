@@ -59,7 +59,7 @@ class ExportController extends Controller
         $tipoReporte = $request->get('tipo', 'visitas');
         $formato = $request->get('formato', 'xlsx'); // xlsx o csv
         $columnas = $request->get('columnas'); // array de columnas seleccionadas
-        $filtros = $request->only(['fecha_desde', 'fecha_hasta', 'id_punto', 'id_categoria']);
+        $filtros = $request->only(['fecha_desde', 'fecha_hasta', 'id_punto', 'id_categoria', 'modo_ciudadanos']);
 
         $user = $request->user();
         $canExportAll = $user && $user->tieneAlcanceGlobal();
@@ -78,7 +78,7 @@ class ExportController extends Controller
 
     public function listadoAsistencia(Request $request): StreamedResponse
     {
-        $filtros = $request->only(['fecha_desde', 'fecha_hasta', 'id_punto', 'id_categoria']);
+        $filtros = $request->only(['fecha_desde', 'fecha_hasta', 'id_punto', 'id_categoria', 'modo_ciudadanos']);
         $eventoTema = $request->get('evento_tema');
 
         $user = $request->user();
