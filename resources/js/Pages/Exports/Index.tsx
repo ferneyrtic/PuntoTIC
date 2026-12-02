@@ -545,7 +545,7 @@ export default function ExportsIndex({
                                     onChange={(e) => setSelectedPoint(e.target.value)}
                                     className="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:border-alcaldia-green focus:ring-2 focus:ring-alcaldia-green/15 outline-none transition-all truncate"
                                 >
-                                    <option value="">Todas las Sedes PVD (Consolidado Municipal)</option>
+                                    <option value="">Todas las Sedes PVD</option>
                                     {points.map((p) => (
                                         <option key={p.id_punto} value={p.id_punto}>
                                             {p.nombre_punto}
@@ -617,64 +617,39 @@ export default function ExportsIndex({
                     )}
 
                     {reportType === 'ciudadanos' && (
-                        <div className="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
-                            <div className="flex items-center justify-between gap-2">
-                                <label className="block text-xs font-bold text-slate-700">
-                                    Criterio de Filtro del Directorio
-                                </label>
-                                <span className="text-[11px] font-medium text-slate-500">
-                                    Define qué personas se incluyen en el archivo
-                                </span>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setCitizenMode('atendidos')}
-                                    className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                                        citizenMode === 'atendidos'
-                                            ? 'bg-blue-50/70 border-alcaldia-blue ring-1 ring-alcaldia-blue shadow-xs'
-                                            : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
-                                    }`}
-                                >
-                                    <CheckCircle2
-                                        className={`w-4 h-4 mt-0.5 shrink-0 ${
-                                            citizenMode === 'atendidos' ? 'text-alcaldia-blue' : 'text-slate-300'
+                        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                                <span className="text-xs font-bold text-slate-700">Mostrar:</span>
+                                <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200/80 gap-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCitizenMode('atendidos')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                                            citizenMode === 'atendidos'
+                                                ? 'bg-alcaldia-blue text-white shadow-xs'
+                                                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                                         }`}
-                                    />
-                                    <div className="min-w-0">
-                                        <div className="text-xs font-bold text-slate-900">
-                                            Atendidos únicos en el período (sin duplicar)
-                                        </div>
-                                        <div className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                                            Personas distintas atendidas en Visitas, Salas o Impresiones. Coincide exacto con el Dashboard.
-                                        </div>
-                                    </div>
-                                </button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => setCitizenMode('nuevos')}
-                                    className={`p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
-                                        citizenMode === 'nuevos'
-                                            ? 'bg-blue-50/70 border-alcaldia-blue ring-1 ring-alcaldia-blue shadow-xs'
-                                            : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
-                                    }`}
-                                >
-                                    <CheckCircle2
-                                        className={`w-4 h-4 mt-0.5 shrink-0 ${
-                                            citizenMode === 'nuevos' ? 'text-alcaldia-blue' : 'text-slate-300'
+                                    >
+                                        Atendidos únicos en el período
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCitizenMode('nuevos')}
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+                                            citizenMode === 'nuevos'
+                                                ? 'bg-alcaldia-blue text-white shadow-xs'
+                                                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
                                         }`}
-                                    />
-                                    <div className="min-w-0">
-                                        <div className="text-xs font-bold text-slate-900">
-                                            Solo registrados nuevos en el período
-                                        </div>
-                                        <div className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                                            Únicamente ciudadanos creados por primera vez en el sistema dentro de estas fechas.
-                                        </div>
-                                    </div>
-                                </button>
+                                    >
+                                        Solo registrados nuevos
+                                    </button>
+                                </div>
                             </div>
+                            <span className="text-[11px] font-medium text-slate-500">
+                                {citizenMode === 'atendidos'
+                                    ? 'Sin duplicar · coincide con el Dashboard'
+                                    : 'Solo inscritos por primera vez en estas fechas'}
+                            </span>
                         </div>
                     )}
 
