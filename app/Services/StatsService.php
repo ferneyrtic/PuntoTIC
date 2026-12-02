@@ -882,7 +882,7 @@ class StatsService
             }
         }
 
-        $buildDist = function (callable $normalizer, string $field, int $limit = 8) use ($citizens, $totalCitizens): array {
+        $buildDist = function (callable $normalizer, string $field, int $limit = 25) use ($citizens, $totalCitizens): array {
             return $citizens
                 ->groupBy(fn ($c) => $normalizer($c->{$field} ?? null))
                 ->map(fn ($group, $label) => [
@@ -891,7 +891,6 @@ class StatsService
                     'porcentaje' => round(($group->count() / $totalCitizens) * 100, 1),
                 ])
                 ->sortByDesc('total')
-                ->take($limit)
                 ->values()
                 ->toArray();
         };

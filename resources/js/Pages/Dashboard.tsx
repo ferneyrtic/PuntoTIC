@@ -1572,7 +1572,7 @@ export default function Dashboard({
                                                 </ResponsiveContainer>
                                             </div>
                                             <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
-                                                {chart.items.slice(0, 6).map((item) => (
+                                                {chart.items.map((item) => (
                                                     <div key={item.nombre} className="flex items-center justify-between px-2 py-1 rounded-lg bg-slate-50">
                                                         <span className="truncate text-slate-700 font-medium mr-2" title={item.nombre}>{item.nombre}</span>
                                                         <span className="font-bold text-slate-900 shrink-0">{item.total} ({item.porcentaje}%)</span>

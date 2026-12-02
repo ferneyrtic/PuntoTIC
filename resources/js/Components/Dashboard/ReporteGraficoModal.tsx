@@ -634,7 +634,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     color: '#d97706',
                                 },
                             ].map((sec) => {
-                                const chartData = sec.items.slice(0, 6).map((item: any) => ({
+                                const chartData = sec.items.map((item: any) => ({
                                     name: item.nombre && item.nombre.length > 26 ? item.nombre.substring(0, 24) + '...' : item.nombre,
                                     total: item.total,
                                     label: item.porcentaje !== undefined ? `${item.total} (${item.porcentaje}%)` : `${item.total}`,
@@ -652,7 +652,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                         {chartData.length > 0 ? (
                                             <BarChart
                                                 width={736}
-                                                height={145}
+                                                height={Math.max(145, chartData.length * 22)}
                                                 data={chartData}
                                                 layout="vertical"
                                                 margin={{ top: 2, right: 75, left: 10, bottom: 2 }}
@@ -727,7 +727,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     },
                                 ].map((sec) => {
                                     const base = dependencia_formacion.demografia_capacitaciones.total_asistentes || 1;
-                                    const chartData = sec.items.slice(0, 6).map((item: any) => {
+                                    const chartData = sec.items.map((item: any) => {
                                         const pct = item.porcentaje !== undefined ? item.porcentaje : Math.round(((item.total || 0) / base) * 1000) / 10;
                                         return {
                                             name: item.nombre && item.nombre.length > 26 ? item.nombre.substring(0, 24) + '...' : item.nombre,
