@@ -91,6 +91,9 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
         { name: 'Jóvenes (14-28)', value: dependencia_formacion?.grupos_edad?.jovenes || 0 },
         { name: 'Adultos (29-59)', value: dependencia_formacion?.grupos_edad?.adultos || 0 },
         { name: 'Mayores (60+)', value: dependencia_formacion?.grupos_edad?.adulto_mayor || 0 },
+        ...((dependencia_formacion?.grupos_edad?.sin_registrar || 0) > 0
+            ? [{ name: 'Sin Edad', value: dependencia_formacion.grupos_edad.sin_registrar }]
+            : []),
     ];
 
     const dataSedesPie = (comparativa_sedes || []).map((s: any) => ({

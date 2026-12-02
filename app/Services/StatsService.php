@@ -849,36 +849,28 @@ class StatsService
             }
         }
 
-        // 2. Demografía por Grupos Etarios (Cálculo por campo edad o fecha_nac)
+        // 2. Demografía por Grupos Etarios (Cálculo por campo edad o fecha_nac, sin perder registros sin edad)
         $etarios = [
-            'jovenes' => 0,      // 14 - 28 años
-            'adultos' => 0,      // 29 - 59 años
-            'adulto_mayor' => 0, // 60+ años
-            'ninos' => 0,        // 0 - 13 años
+            'jovenes' => 0,       // 14 - 28 años
+            'adultos' => 0,       // 29 - 59 años
+            'adulto_mayor' => 0,  // 60+ años
+            'ninos' => 0,         // 0 - 13 años
+            'sin_registrar' => 0, // sin edad ni fecha_nac válida
         ];
 
         foreach ($citizens as $c) {
-            $edad = null;
-            if (is_numeric($c->edad) && (int) $c->edad > 0) {
-                $edad = (int) $c->edad;
-            } elseif ($c->fecha_nac) {
-                try {
-                    $edad = Carbon::parse($c->fecha_nac)->age;
-                } catch (\Exception $e) {
-                    $edad = null;
-                }
-            }
+            $edad = $this->resolveCitizenAge($c->edad ?? null, $c->fecha_nac ?? null);
 
-            if ($edad !== null) {
-                if ($edad <= 13) {
-                    $etarios['ninos']++;
-                } elseif ($edad <= 28) {
-                    $etarios['jovenes']++;
-                } elseif ($edad <= 59) {
-                    $etarios['adultos']++;
-                } else {
-                    $etarios['adulto_mayor']++;
-                }
+            if ($edad === null) {
+                $etarios['sin_registrar']++;
+            } elseif ($edad <= 13) {
+                $etarios['ninos']++;
+            } elseif ($edad <= 28) {
+                $etarios['jovenes']++;
+            } elseif ($edad <= 59) {
+                $etarios['adultos']++;
+            } else {
+                $etarios['adulto_mayor']++;
             }
         }
 
@@ -985,7 +977,7 @@ class StatsService
         $div = $total ?: 1;
 
         $generos = ['femenino' => 0, 'masculino' => 0, 'otro' => 0];
-        $etarios = ['ninos' => 0, 'jovenes' => 0, 'adultos' => 0, 'adulto_mayor' => 0];
+        $etarios = ['ninos' => 0, 'jovenes' => 0, 'adultos' => 0, 'adulto_mayor' => 0, 'sin_registrar' => 0];
         $victimasCount = 0;
 
         foreach ($trainingCitizens as $c) {
@@ -998,22 +990,12 @@ class StatsService
                 $generos['otro']++;
             }
 
-            $edad = null;
-            if (is_numeric($c->edad) && (int) $c->edad > 0) {
-                $edad = (int) $c->edad;
-            } elseif ($c->fecha_nac) {
-                try {
-                    $edad = Carbon::parse($c->fecha_nac)->age;
-                } catch (\Exception $e) {
-                    $edad = null;
-                }
-            }
-            if ($edad !== null) {
-                if ($edad <= 13) $etarios['ninos']++;
-                elseif ($edad <= 28) $etarios['jovenes']++;
-                elseif ($edad <= 59) $etarios['adultos']++;
-                else $etarios['adulto_mayor']++;
-            }
+            $edad = $this->resolveCitizenAge($c->edad ?? null, $c->fecha_nac ?? null);
+            if ($edad === null) $etarios['sin_registrar']++;
+            elseif ($edad <= 13) $etarios['ninos']++;
+            elseif ($edad <= 28) $etarios['jovenes']++;
+            elseif ($edad <= 59) $etarios['adultos']++;
+            else $etarios['adulto_mayor']++;
 
             if ($this->normalizeGrupoPoblacional($c->g_poblacional ?? null) === 'Víctimas del Conflicto') {
                 $victimasCount++;
@@ -1252,6 +1234,30 @@ class StatsService
             ->sortByDesc('total_visitas')
             ->values()
             ->toArray();
+    }
+
+    /**
+     * Resuelve la edad de un ciudadano a partir de `edad` o `fecha_nac`.
+     * Devuelve null si ninguno es válido (edad vacía/0 y fecha vacía o '0000-00-00').
+     */
+    private function resolveCitizenAge(mixed $edad, mixed $fechaNac): ?int
+    {
+        if (is_numeric($edad) && (int) $edad > 0) {
+            return (int) $edad;
+        }
+
+        $fecha = trim((string) $fechaNac);
+        if ($fecha === '' || str_starts_with($fecha, '0000')) {
+            return null;
+        }
+
+        try {
+            $age = Carbon::parse($fecha)->age;
+
+            return $age >= 0 ? $age : null;
+        } catch (\Exception $e) {
+            return null;
+        }
     }
 
     /**

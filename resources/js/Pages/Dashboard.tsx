@@ -1409,6 +1409,9 @@ export default function Dashboard({
                                             { label: 'Jóvenes (14–28)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.jovenes },
                                             { label: 'Adultos (29–59)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.adultos },
                                             { label: 'Adulto Mayor (60+)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.adulto_mayor },
+                                            ...(((stats.dependencia_formacion.demografia_capacitaciones.grupos_edad as any).sin_registrar || 0) > 0
+                                                ? [{ label: 'Sin Edad Registrada', val: (stats.dependencia_formacion.demografia_capacitaciones.grupos_edad as any).sin_registrar }]
+                                                : []),
                                         ].map((item) => (
                                             <div key={item.label} className="flex items-center justify-between">
                                                 <span className="text-slate-600 dark:text-slate-300 font-medium">{item.label}</span>
@@ -1648,6 +1651,9 @@ export default function Dashboard({
                                             { name: 'Jóvenes (14-28)', value: stats.dependencia_formacion.grupos_edad.jovenes },
                                             { name: 'Adultos (29-59)', value: stats.dependencia_formacion.grupos_edad.adultos },
                                             { name: 'Mayores (60+)', value: stats.dependencia_formacion.grupos_edad.adulto_mayor },
+                                            ...(((stats.dependencia_formacion.grupos_edad as any).sin_registrar || 0) > 0
+                                                ? [{ name: 'Sin edad', value: (stats.dependencia_formacion.grupos_edad as any).sin_registrar }]
+                                                : []),
                                         ]}
                                         margin={{ top: 5, right: 18, left: -16, bottom: 5 }}
                                     >
@@ -1681,6 +1687,12 @@ export default function Dashboard({
                                     <div className="text-lg font-black text-amber-800">{stats.dependencia_formacion.grupos_edad.adulto_mayor}</div>
                                     <div className="text-[10px] font-bold text-amber-700 uppercase mt-0.5">Mayores (60+)</div>
                                 </div>
+                                {((stats.dependencia_formacion.grupos_edad as any).sin_registrar || 0) > 0 && (
+                                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 col-span-2 sm:col-span-4">
+                                        <div className="text-lg font-black text-slate-700">{(stats.dependencia_formacion.grupos_edad as any).sin_registrar}</div>
+                                        <div className="text-[10px] font-bold text-slate-500 uppercase mt-0.5">Sin edad ni fecha de nacimiento registrada</div>
+                                    </div>
+                                )}
                             </div>
                         </div>
                         </div>
