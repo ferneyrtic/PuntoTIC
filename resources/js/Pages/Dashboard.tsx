@@ -248,7 +248,6 @@ export default function Dashboard({
     // Pestaña activa del dashboard
     const [activeTab, setActiveTab] = useState<'general' | 'tramites' | 'formacion' | 'salas' | 'impresiones'>('general');
     const [trainingScope, setTrainingScope] = useState<'todas' | 'propias' | 'salas_convenios'>('todas');
-    const [servicesScope, setServicesScope] = useState<'todas' | 'individuales'>('todas');
     const [isModalReporteOpen, setIsModalReporteOpen] = useState(false);
 
     const baseCapDemo = stats.dependencia_formacion.demografia_capacitaciones;
@@ -610,9 +609,7 @@ export default function Dashboard({
                                 {kpis.visitas_periodo.toLocaleString()}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 line-clamp-2 min-h-[32px]">
-                                {(kpis as any).visitas_individuales !== undefined
-                                    ? `${((kpis as any).visitas_individuales || 0).toLocaleString()} visitas individuales + ${(kpis.asistentes_salas || 0).toLocaleString()} asistentes en salas`
-                                    : 'Atenciones y servicios ciudadanos registrados'}
+                                Total atenciones generales del período
                             </p>
                         </div>
 
@@ -1768,120 +1765,61 @@ export default function Dashboard({
 
                         {/* 6. Distribución Servicios Prestados */}
                         <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs">
-                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
                                 <div>
                                     <h3 className="text-sm font-bold text-slate-900 mb-0.5">6. Distribución Servicios Prestados</h3>
                                     <p className="text-xs text-slate-500 font-medium">
-                                        {servicesScope === 'individuales'
-                                            ? `Solo visitas individuales (${((kpis as any).visitas_individuales ?? 0).toLocaleString()} registros, sin sumar asistentes de salas — igual al Excel de Visitas)`
-                                            : `${kpis.visitas_periodo.toLocaleString()} atenciones totales (${((kpis as any).visitas_individuales ?? kpis.visitas_periodo).toLocaleString()} visitas indiv. + ${(kpis.asistentes_salas || 0).toLocaleString()} en salas) · De ${kpis.ciudadanos_unicos.toLocaleString()} personas únicas`}
+                                        {kpis.visitas_periodo.toLocaleString()} atenciones generales en el período · Corresponden a {kpis.ciudadanos_unicos.toLocaleString()} personas únicas (sin duplicar)
                                     </p>
                                 </div>
-
-                                <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/80 text-[11px] font-bold self-start lg:self-auto shrink-0">
-                                    <button
-                                        type="button"
-                                        onClick={() => setServicesScope('todas')}
-                                        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                                            servicesScope === 'todas'
-                                                ? 'bg-emerald-600 text-white shadow-2xs'
-                                                : 'text-slate-600 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        Total Atenciones ({kpis.visitas_periodo.toLocaleString()})
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setServicesScope('individuales')}
-                                        className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                                            servicesScope === 'individuales'
-                                                ? 'bg-emerald-600 text-white shadow-2xs'
-                                                : 'text-slate-600 hover:text-slate-900'
-                                        }`}
-                                    >
-                                        Solo Visitas Indiv. ({((kpis as any).visitas_individuales ?? kpis.visitas_periodo).toLocaleString()})
-                                    </button>
-                                </div>
                             </div>
-
-                            {(() => {
-                                const indivBase = (kpis as any).visitas_individuales || distribucion_categorias.reduce((a: number, c: any) => a + (c.visitas_individuales ?? c.total_visitas), 0) || 1;
-                                const activeCats = (servicesScope === 'individuales'
-                                    ? distribucion_categorias
-                                          .map((c: any) => {
-                                              const val = c.visitas_individuales ?? c.total_visitas;
-                                              return {
-                                                  ...c,
-                                                  display_total: val,
-                                                  display_pct: Math.round((val / indivBase) * 1000) / 10,
-                                              };
-                                          })
-                                          .filter((c: any) => c.display_total > 0)
-                                          .sort((a: any, b: any) => b.display_total - a.display_total)
-                                    : distribucion_categorias.map((c: any) => ({
-                                          ...c,
-                                          display_total: c.total_visitas,
-                                          display_pct: c.porcentaje,
-                                      }))
-                                );
-
-                                return activeCats.length > 0 ? (
-                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                                        <div className="h-56 w-full">
-                                            <ResponsiveContainer width="100%" height="100%">
-                                                <BarChart
-                                                    data={activeCats.map((c: any) => ({
-                                                        name: c.nombre.length > 26 ? c.nombre.substring(0, 24) + '...' : c.nombre,
-                                                        fullName: c.nombre,
-                                                        total: c.display_total,
-                                                        color: c.color || '#059669',
-                                                    }))}
-                                                    layout="vertical"
-                                                    margin={{ top: 4, right: 20, left: 4, bottom: 4 }}
-                                                >
-                                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" opacity={0.5} />
-                                                    <XAxis type="number" fontSize={10} stroke="#64748B" allowDecimals={false} />
-                                                    <YAxis dataKey="name" type="category" width={160} fontSize={10} stroke="#475569" tickLine={false} />
-                                                    <Tooltip formatter={(val: any, _n: any, props: any) => [`${val} atenciones`, props?.payload?.fullName || 'Total']} />
-                                                    <Bar dataKey="total" radius={[0, 6, 6, 0]}>
-                                                        {activeCats.map((c: any, idx: number) => (
-                                                            <Cell key={`srv-${idx}`} fill={c.color || '#059669'} />
-                                                        ))}
-                                                    </Bar>
-                                                </BarChart>
-                                            </ResponsiveContainer>
-                                        </div>
-                                        <div className="space-y-2">
-                                            {activeCats.map((c: any) => {
-                                                const hasSalasMix =
-                                                    servicesScope === 'todas' &&
-                                                    c.id_categoria === 67 &&
-                                                    (c.asistentes_salas || 0) > 0 &&
-                                                    (c.visitas_individuales || 0) > 0;
-                                                return (
-                                                    <div key={c.id_categoria} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-                                                        <div className="flex items-center gap-2 min-w-0">
-                                                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: c.color || '#059669' }} />
-                                                            <span className="font-semibold text-slate-700 truncate">{c.nombre}</span>
-                                                        </div>
-                                                        <span className="font-black text-slate-900 shrink-0 ml-2 text-right">
-                                                            {servicesScope === 'todas' && c.id_categoria === 67
-                                                                ? hasSalasMix
-                                                                    ? `${c.display_total.toLocaleString()} (${c.asistentes_salas} en ${stats.dependencia_salas?.total_eventos ?? kpis.prestamos_salas ?? 0} prést. + ${c.visitas_individuales} visitas · ${c.display_pct}%)`
-                                                                    : `${c.display_total.toLocaleString()} asist. (${stats.dependencia_salas?.total_eventos ?? kpis.prestamos_salas ?? 0} préstamos · ${c.display_pct}%)`
-                                                                : `${c.display_total.toLocaleString()} (${c.display_pct}%)`}
-                                                        </span>
-                                                    </div>
-                                                );
-                                            })}
-                                        </div>
+                            {distribucion_categorias.length > 0 ? (
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                                    <div className="h-56 w-full">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <BarChart
+                                                data={distribucion_categorias.map((c) => ({
+                                                    name: c.nombre.length > 26 ? c.nombre.substring(0, 24) + '...' : c.nombre,
+                                                    fullName: c.nombre,
+                                                    total: c.total_visitas,
+                                                    color: c.color || '#059669',
+                                                }))}
+                                                layout="vertical"
+                                                margin={{ top: 4, right: 20, left: 4, bottom: 4 }}
+                                            >
+                                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" opacity={0.5} />
+                                                <XAxis type="number" fontSize={10} stroke="#64748B" allowDecimals={false} />
+                                                <YAxis dataKey="name" type="category" width={160} fontSize={10} stroke="#475569" tickLine={false} />
+                                                <Tooltip formatter={(val: any, _n: any, props: any) => [`${val} atenciones`, props?.payload?.fullName || 'Total']} />
+                                                <Bar dataKey="total" radius={[0, 6, 6, 0]}>
+                                                    {distribucion_categorias.map((c, idx) => (
+                                                        <Cell key={`srv-${idx}`} fill={c.color || '#059669'} />
+                                                    ))}
+                                                </Bar>
+                                            </BarChart>
+                                        </ResponsiveContainer>
                                     </div>
-                                ) : (
-                                    <div className="h-36 flex items-center justify-center text-xs text-slate-400">
-                                        Sin servicios registrados en el período
+                                    <div className="space-y-2">
+                                        {distribucion_categorias.map((c) => (
+                                            <div key={c.id_categoria} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: c.color || '#059669' }} />
+                                                    <span className="font-semibold text-slate-700 truncate">{c.nombre}</span>
+                                                </div>
+                                                <span className="font-black text-slate-900 shrink-0 ml-2">
+                                                    {c.id_categoria === 67
+                                                        ? `${c.total_visitas.toLocaleString()} asist. (${stats.dependencia_salas?.total_eventos ?? kpis.prestamos_salas ?? 0} préstamos · ${c.porcentaje}%)`
+                                                        : `${c.total_visitas.toLocaleString()} (${c.porcentaje}%)`}
+                                                </span>
+                                            </div>
+                                        ))}
                                     </div>
-                                );
-                            })()}
+                                </div>
+                            ) : (
+                                <div className="h-36 flex items-center justify-center text-xs text-slate-400">
+                                    Sin servicios registrados en el período
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

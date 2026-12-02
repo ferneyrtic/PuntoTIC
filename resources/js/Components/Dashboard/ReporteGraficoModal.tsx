@@ -285,9 +285,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user, trai
                                     {(kpis?.visitas_periodo || 0).toLocaleString('es-CO')}
                                 </p>
                                 <p className="text-[9.5px] text-emerald-700 font-medium mt-0.5">
-                                    {kpis?.visitas_individuales !== undefined
-                                        ? `${kpis.visitas_individuales} indiv. + ${kpis?.asistentes_salas || 0} en salas`
-                                        : 'Usos y servicios prestados'}
+                                    Total general del período
                                 </p>
                             </div>
 
@@ -472,7 +470,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user, trai
                                     3. Categorías de Atención
                                 </h3>
                                 <span className="text-[10px] font-bold text-slate-500">
-                                    {dataCategorias.reduce((acc: number, c: any) => acc + (c.visitas || 0), 0)} atenciones ({kpis?.visitas_individuales ?? 0} indiv. + {kpis?.asistentes_salas ?? 0} en salas · de {kpis?.ciudadanos_unicos ?? 0} únicos)
+                                    {dataCategorias.reduce((acc: number, c: any) => acc + (c.visitas || 0), 0)} atenciones generales · De {kpis?.ciudadanos_unicos ?? 0} personas únicas
                                 </span>
                             </div>
                             <div className="h-60 w-full flex items-center justify-center">
