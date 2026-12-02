@@ -591,7 +591,7 @@ class StatsService
     }
 
     /**
-     * Estadísticas de Trámites en Línea y Servicios Solicitados (Top trámites y servicios).
+     * Estadísticas exclusivas de Trámites en Línea y Gobierno Digital (Categoría 63 / legado).
      */
     protected function calculateTramitesStats(?array $targetPointIds, Carbon $startDate, Carbon $endDate): array
     {
@@ -601,6 +601,20 @@ class StatsService
         if ($targetPointIds) {
             $query->whereIn('id_punto', $targetPointIds);
         }
+
+        // Filtrar exclusivamente por Trámites en Línea y Gobierno Digital (Categoría 63 / 1 o textos equivalentes)
+        $query->where(function ($q) {
+            $q->whereIn('id_categoria', [1, 63])
+                ->orWhere(function ($sub) {
+                    $sub->whereNull('id_categoria')
+                        ->where(function ($textQ) {
+                            foreach (['%tramite%', '%trámite%', '%gobierno digital%', '%sisben%', '%sisbén%', '%adres%', '%fosyga%', '%dian%', '%antecedentes%', '%certificado%', '%impuesto%', '%registraduria%', '%icbf%'] as $pat) {
+                                $textQ->orWhere('servicio', 'like', $pat)
+                                    ->orWhere('servicio_texto', 'like', $pat);
+                            }
+                        });
+                });
+        });
 
         $groupedRows = $query
             ->select('id_subcategoria', 'servicio', 'servicio_texto', DB::raw('count(*) as total'))
@@ -616,13 +630,7 @@ class StatsService
         $totalAtenciones = 0;
 
         $legacyLabelMap = [
-            'acceso a sala de informática' => 'Navegación libre e investigación en internet',
-            'acceso a sala de informatica' => 'Navegación libre e investigación en internet',
-            'refuerzo de tareas'           => 'Acceso a computador y tareas escolares',
-            'gobierno digital'             => 'Gobierno Digital y Trámites Municipales',
-            'capacitaciones'               => 'Capacitación y Formación Digital',
-            'acceso a salón comunitario'   => 'Préstamo de Salas y Espacios',
-            'acceso a salon comunitario'   => 'Préstamo de Salas y Espacios',
+            'gobierno digital' => 'Gobierno Digital y Trámites Municipales',
         ];
 
         foreach ($groupedRows as $row) {
@@ -632,10 +640,9 @@ class StatsService
                 $subId = (int) $row->id_subcategoria;
             } else {
                 $rawText = trim((string) ($row->servicio_texto ?: $row->servicio ?: ''));
-                // Normalizar espacios duros (&nbsp;) y espacios múltiples
                 $label = trim(preg_replace('/\s+/u', ' ', str_replace("\u{00A0}", ' ', $rawText)));
                 if ($label === '') {
-                    $label = 'Atención PuntoTIC';
+                    $label = 'Trámites en Línea';
                 }
                 $lower = mb_strtolower($label);
                 if (isset($legacyLabelMap[$lower])) {
@@ -654,38 +661,6 @@ class StatsService
             }
             $merged[$key]['total'] += $count;
             $totalAtenciones += $count;
-        }
-
-        // Incluir asistentes efectivos de Préstamos de Salas / Capacitaciones en el ranking
-        $loansQuery = $this->withEffectiveRoomLoanAttendees(RoomLoan::query());
-        if ($targetPointIds) {
-            $loansQuery->where(function ($sub) use ($targetPointIds) {
-                $sub->whereIn('prestamo_sala.id_punto', $targetPointIds)->orWhereIn('prestamo_sala.id_puntos', $targetPointIds);
-            });
-        }
-        $dateLoanCol = DB::raw('COALESCE(NULLIF(prestamo_sala.fecha_prestamo, "0000-00-00"), DATE(prestamo_sala.created_at))');
-        $loanRows = $loansQuery
-            ->whereBetween($dateLoanCol, [$startDate->toDateString(), $endDate->toDateString()])
-            ->select('prestamo_sala.tipo_actividad', DB::raw("COALESCE(SUM({$this->effectiveAttendeesSql()}), 0) as total_asistentes"))
-            ->groupBy('prestamo_sala.tipo_actividad')
-            ->get();
-
-        foreach ($loanRows as $lr) {
-            $asist = (int) $lr->total_asistentes;
-            if ($asist <= 0) {
-                continue;
-            }
-            $label = trim((string) ($lr->tipo_actividad ?: 'Préstamo de Salas y Espacios'));
-            $key = mb_strtolower($label);
-            if (! isset($merged[$key])) {
-                $merged[$key] = [
-                    'id_subcategoria' => null,
-                    'nombre' => $label,
-                    'total' => 0,
-                ];
-            }
-            $merged[$key]['total'] += $asist;
-            $totalAtenciones += $asist;
         }
 
         uasort($merged, fn ($a, $b) => $b['total'] <=> $a['total']);
@@ -1043,7 +1018,10 @@ class StatsService
             ->groupBy('id_categoria', 'servicio', 'servicio_texto')
             ->get();
 
-        $categories = Category::where('activo', true)->orderBy('orden')->get();
+        $categories = Category::where('activo', true)
+            ->orWhere('id_categoria', 66)
+            ->orderBy('orden')
+            ->get();
         if ($categories->isEmpty()) {
             $categories = Category::orderBy('orden')->get();
         }
