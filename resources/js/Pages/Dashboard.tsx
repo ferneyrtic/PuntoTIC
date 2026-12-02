@@ -136,11 +136,31 @@ interface Props {
             demografia_capacitaciones?: {
                 total_asistentes: number;
                 generos: { femenino: number; masculino: number; otro: number };
-                grupos_edad: { ninos: number; jovenes: number; adultos: number; adulto_mayor: number };
+                grupos_edad: { ninos: number; jovenes: number; adultos: number; adulto_mayor: number; sin_registrar?: number };
                 nivel_educativo: Array<{ nombre: string; total: number; porcentaje: number }>;
                 total_victimas: number;
                 porcentaje_victimas: number;
                 grupos_poblacionales: Array<{ nombre: string; total: number; porcentaje: number }>;
+                por_origen?: {
+                    propias: {
+                        total_asistentes: number;
+                        generos: { femenino: number; masculino: number; otro: number };
+                        grupos_edad: { ninos: number; jovenes: number; adultos: number; adulto_mayor: number; sin_registrar?: number };
+                        nivel_educativo: Array<{ nombre: string; total: number; porcentaje: number }>;
+                        total_victimas: number;
+                        porcentaje_victimas: number;
+                        grupos_poblacionales: Array<{ nombre: string; total: number; porcentaje: number }>;
+                    };
+                    salas_convenios: {
+                        total_asistentes: number;
+                        generos: { femenino: number; masculino: number; otro: number };
+                        grupos_edad: { ninos: number; jovenes: number; adultos: number; adulto_mayor: number; sin_registrar?: number };
+                        nivel_educativo: Array<{ nombre: string; total: number; porcentaje: number }>;
+                        total_victimas: number;
+                        porcentaje_victimas: number;
+                        grupos_poblacionales: Array<{ nombre: string; total: number; porcentaje: number }>;
+                    };
+                };
             };
             grupos_poblacionales?: Array<{ nombre: string; total: number; porcentaje: number }>;
             zona_residencia: {
@@ -227,7 +247,16 @@ export default function Dashboard({
 
     // Pestaña activa del dashboard
     const [activeTab, setActiveTab] = useState<'general' | 'tramites' | 'formacion' | 'salas' | 'impresiones'>('general');
+    const [trainingScope, setTrainingScope] = useState<'todas' | 'propias' | 'salas_convenios'>('todas');
     const [isModalReporteOpen, setIsModalReporteOpen] = useState(false);
+
+    const baseCapDemo = stats.dependencia_formacion.demografia_capacitaciones;
+    const activeCapDemo =
+        trainingScope === 'propias' && baseCapDemo?.por_origen?.propias
+            ? baseCapDemo.por_origen.propias
+            : trainingScope === 'salas_convenios' && baseCapDemo?.por_origen?.salas_convenios
+            ? baseCapDemo.por_origen.salas_convenios
+            : baseCapDemo;
 
     // Selector de rango de fechas / mes personalizado
     const [showCustomRange, setShowCustomRange] = useState(periodo.key === 'custom');
@@ -1380,21 +1409,60 @@ export default function Dashboard({
                     </div>
 
                     {/* Demografía Exclusiva de Capacitaciones y Formación */}
-                    {stats.dependencia_formacion.demografia_capacitaciones && (
+                    {activeCapDemo && (
                         <div className="bg-white dark:bg-slate-900 rounded-3xl border border-purple-200/80 dark:border-purple-900/40 p-5 sm:p-6 shadow-xs space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
                                 <div>
                                     <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
                                         <GraduationCap className="w-5 h-5 text-purple-600" />
                                         <span>Demografía de Capacitaciones y Formación</span>
                                     </h2>
                                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                                        Perfil exclusivo de asistentes a cursos, talleres y formación ({stats.dependencia_formacion.demografia_capacitaciones.total_asistentes.toLocaleString()} ciudadanos únicos)
+                                        {trainingScope === 'propias'
+                                            ? `Solo capacitaciones dictadas por el Gestor (${activeCapDemo.total_asistentes.toLocaleString()} ciudadanos únicos)`
+                                            : trainingScope === 'salas_convenios'
+                                            ? `Solo convenios SENA / cursos en sala (${activeCapDemo.total_asistentes.toLocaleString()} ciudadanos únicos)`
+                                            : `Consolidado: dictadas por el gestor + convenios SENA/salas (${activeCapDemo.total_asistentes.toLocaleString()} ciudadanos únicos)`}
                                     </p>
                                 </div>
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 self-start sm:self-auto">
-                                    Víctimas del Conflicto: {stats.dependencia_formacion.demografia_capacitaciones.total_victimas} ({stats.dependencia_formacion.demografia_capacitaciones.porcentaje_victimas}%)
-                                </span>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                    {baseCapDemo?.por_origen && (
+                                        <div className="inline-flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/70 text-[11px] font-bold">
+                                            {[
+                                                {
+                                                    key: 'todas' as const,
+                                                    label: `Consolidado (${baseCapDemo.total_asistentes})`,
+                                                },
+                                                {
+                                                    key: 'propias' as const,
+                                                    label: `Dictadas por Gestor (${baseCapDemo.por_origen.propias.total_asistentes})`,
+                                                },
+                                                {
+                                                    key: 'salas_convenios' as const,
+                                                    label: `SENA / Salas (${baseCapDemo.por_origen.salas_convenios.total_asistentes})`,
+                                                },
+                                            ].map((opt) => (
+                                                <button
+                                                    key={opt.key}
+                                                    type="button"
+                                                    onClick={() => setTrainingScope(opt.key)}
+                                                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                                                        trainingScope === opt.key
+                                                            ? 'bg-purple-600 text-white shadow-2xs'
+                                                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                                                    }`}
+                                                >
+                                                    {opt.label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60">
+                                        Víctimas del Conflicto: {activeCapDemo.total_victimas} ({activeCapDemo.porcentaje_victimas}%)
+                                    </span>
+                                </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1405,12 +1473,12 @@ export default function Dashboard({
                                     </div>
                                     <div className="space-y-1.5 text-xs">
                                         {[
-                                            { label: 'Niños (0–13)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.ninos },
-                                            { label: 'Jóvenes (14–28)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.jovenes },
-                                            { label: 'Adultos (29–59)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.adultos },
-                                            { label: 'Adulto Mayor (60+)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.adulto_mayor },
-                                            ...(((stats.dependencia_formacion.demografia_capacitaciones.grupos_edad as any).sin_registrar || 0) > 0
-                                                ? [{ label: 'Sin Edad Registrada', val: (stats.dependencia_formacion.demografia_capacitaciones.grupos_edad as any).sin_registrar }]
+                                            { label: 'Niños (0–13)', val: activeCapDemo.grupos_edad.ninos },
+                                            { label: 'Jóvenes (14–28)', val: activeCapDemo.grupos_edad.jovenes },
+                                            { label: 'Adultos (29–59)', val: activeCapDemo.grupos_edad.adultos },
+                                            { label: 'Adulto Mayor (60+)', val: activeCapDemo.grupos_edad.adulto_mayor },
+                                            ...((activeCapDemo.grupos_edad.sin_registrar || 0) > 0
+                                                ? [{ label: 'Sin Edad Registrada', val: activeCapDemo.grupos_edad.sin_registrar || 0 }]
                                                 : []),
                                         ].map((item) => (
                                             <div key={item.label} className="flex items-center justify-between">
@@ -1428,9 +1496,9 @@ export default function Dashboard({
                                     </div>
                                     <div className="space-y-1.5 text-xs">
                                         {[
-                                            { label: 'Femenino', val: stats.dependencia_formacion.demografia_capacitaciones.generos.femenino },
-                                            { label: 'Masculino', val: stats.dependencia_formacion.demografia_capacitaciones.generos.masculino },
-                                            { label: 'Otro / No binario', val: stats.dependencia_formacion.demografia_capacitaciones.generos.otro },
+                                            { label: 'Femenino', val: activeCapDemo.generos.femenino },
+                                            { label: 'Masculino', val: activeCapDemo.generos.masculino },
+                                            { label: 'Otro / No binario', val: activeCapDemo.generos.otro },
                                         ].map((item) => (
                                             <div key={item.label} className="flex items-center justify-between">
                                                 <span className="text-slate-600 dark:text-slate-300 font-medium">{item.label}</span>
@@ -1446,8 +1514,8 @@ export default function Dashboard({
                                         3. Nivel Educativo
                                     </div>
                                     <div className="space-y-1.5 text-xs">
-                                        {stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.length > 0 ? (
-                                            stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.map((ed) => (
+                                        {activeCapDemo.nivel_educativo.length > 0 ? (
+                                            activeCapDemo.nivel_educativo.map((ed) => (
                                                 <div key={ed.nombre} className="flex items-center justify-between gap-2">
                                                     <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{ed.nombre}</span>
                                                     <span className="font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ed.total}</span>
@@ -1465,8 +1533,8 @@ export default function Dashboard({
                                         4. Víctimas y Enfoque
                                     </div>
                                     <div className="space-y-1.5 text-xs">
-                                        {stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.length > 0 ? (
-                                            stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.map((gp) => (
+                                        {activeCapDemo.grupos_poblacionales.length > 0 ? (
+                                            activeCapDemo.grupos_poblacionales.map((gp) => (
                                                 <div key={gp.nombre} className="flex items-center justify-between gap-2">
                                                     <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{gp.nombre}</span>
                                                     <span className="font-black text-slate-900 dark:text-white tabular-nums shrink-0">{gp.total}</span>
@@ -1959,6 +2027,7 @@ export default function Dashboard({
                 }}
                 stats={stats}
                 user={auth?.user}
+                trainingScope={trainingScope}
             />
         </AuthenticatedLayout>
     );

@@ -753,7 +753,7 @@ class StatsService
                 DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))'),
                 [$startDate->toDateString(), $endDate->toDateString()]
             )
-            ->whereNotIn('ps.estado', ['Cancelado', 'Rechazado'])
+            ->whereNotIn('ps.estado', ['Pendiente', 'Cancelado', 'Rechazado'])
             ->when($targetPointIds, function ($q) use ($targetPointIds) {
                 $q->where(function ($sub) use ($targetPointIds) {
                     $sub->whereIn('ps.id_punto', $targetPointIds)->orWhereIn('ps.id_puntos', $targetPointIds);
@@ -801,7 +801,7 @@ class StatsService
                 DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))'),
                 [$startDate->toDateString(), $endDate->toDateString()]
             )
-            ->whereNotIn('ps.estado', ['Cancelado', 'Rechazado'])
+            ->whereNotIn('ps.estado', ['Pendiente', 'Cancelado', 'Rechazado'])
             ->when($targetPointIds, function ($q) use ($targetPointIds) {
                 $q->where(function ($sub) use ($targetPointIds) {
                     $sub->whereIn('ps.id_punto', $targetPointIds)->orWhereIn('ps.id_puntos', $targetPointIds);
@@ -819,15 +819,25 @@ class StatsService
             ->distinct()
             ->pluck('psp.id_form_pvd');
 
-        $trainingUniqueIds = $trainingVisitCitizenIds->merge($trainingLoanCitizenIds)->unique()->values()->all();
-        $trainingCitizens = empty($trainingUniqueIds)
-            ? collect()
-            : DB::table('form_pvd')
-                ->whereIn($pkColumn, $trainingUniqueIds)
-                ->select(['genero', 'edad', 'fecha_nac', 'nivel_educativo', 'zona', 'grupo_etnico', 'ocupacion', 'g_poblacional'])
-                ->get();
+        $fetchTrainingCitizens = function (array $ids) use ($pkColumn) {
+            return empty($ids)
+                ? collect()
+                : DB::table('form_pvd')
+                    ->whereIn($pkColumn, $ids)
+                    ->select(['genero', 'edad', 'fecha_nac', 'nivel_educativo', 'zona', 'grupo_etnico', 'ocupacion', 'g_poblacional'])
+                    ->get();
+        };
 
-        $trainingDemo = $this->summarizeTrainingDemographics($trainingCitizens);
+        $trainingUniqueIds = $trainingVisitCitizenIds->merge($trainingLoanCitizenIds)->unique()->values()->all();
+        $trainingDemo = $this->summarizeTrainingDemographics($fetchTrainingCitizens($trainingUniqueIds));
+        $trainingDemo['por_origen'] = [
+            'propias' => $this->summarizeTrainingDemographics(
+                $fetchTrainingCitizens($trainingVisitCitizenIds->unique()->values()->all())
+            ),
+            'salas_convenios' => $this->summarizeTrainingDemographics(
+                $fetchTrainingCitizens($trainingLoanCitizenIds->unique()->values()->all())
+            ),
+        ];
 
         $totalCitizens = $citizens->count() ?: 1;
 

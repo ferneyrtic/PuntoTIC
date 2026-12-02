@@ -29,6 +29,7 @@ interface Props {
     onClose: () => void;
     stats: any;
     user: any;
+    trainingScope?: 'todas' | 'propias' | 'salas_convenios';
 }
 
 const SEDE_COLORS = ['#059669', '#2563eb', '#d97706', '#0d9488', '#6366f1'];
@@ -41,7 +42,7 @@ const renderAgeCustomTick = ({ x, y, payload }: any) => (
     </text>
 );
 
-export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Props) {
+export default function ReporteGraficoModal({ isOpen, onClose, stats, user, trainingScope = 'todas' }: Props) {
     const reportRef = useRef<HTMLDivElement>(null);
     const [mounted, setMounted] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
@@ -76,6 +77,14 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
         dependencia_salas,
         dependencia_impresiones,
     } = stats;
+
+    const baseTrainingDemo = dependencia_formacion?.demografia_capacitaciones;
+    const activeTrainingDemo =
+        trainingScope === 'propias' && baseTrainingDemo?.por_origen?.propias
+            ? baseTrainingDemo.por_origen.propias
+            : trainingScope === 'salas_convenios' && baseTrainingDemo?.por_origen?.salas_convenios
+            ? baseTrainingDemo.por_origen.salas_convenios
+            : baseTrainingDemo;
 
     // Preparación de datos para gráficos del reporte
     const dataGenero = [
@@ -684,15 +693,20 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                     {/* ========================================================= */}
                     {/* PÁGINA 5: DEMOGRAFÍA EXCLUSIVA DE CAPACITACIONES          */}
                     {/* ========================================================= */}
-                    {dependencia_formacion?.demografia_capacitaciones && (
+                    {activeTrainingDemo && (
                         <div className="a4-page bg-white w-[800px] p-7 rounded-2xl shadow-lg border border-slate-300 text-slate-900 font-sans shrink-0">
                             <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
                                 <div>
                                     <h2 className="text-sm font-black text-purple-900 uppercase tracking-tight">
                                         Demografía Exclusiva de Capacitaciones y Formación
+                                        {trainingScope === 'propias'
+                                            ? ' (Dictadas por el Gestor)'
+                                            : trainingScope === 'salas_convenios'
+                                            ? ' (Convenios SENA / Salas)'
+                                            : ''}
                                     </h2>
                                     <p className="text-[11px] text-slate-500 font-medium">
-                                        Participantes únicos en cursos y talleres: <strong>{dependencia_formacion.demografia_capacitaciones.total_asistentes || 0} ciudadanos</strong> · Víctimas del Conflicto: <strong>{dependencia_formacion.demografia_capacitaciones.total_victimas || 0} ({dependencia_formacion.demografia_capacitaciones.porcentaje_victimas || 0}%)</strong>
+                                        Participantes únicos: <strong>{activeTrainingDemo.total_asistentes || 0} ciudadanos</strong> · Víctimas del Conflicto: <strong>{activeTrainingDemo.total_victimas || 0} ({activeTrainingDemo.porcentaje_victimas || 0}%)</strong>
                                     </p>
                                 </div>
                             </div>
@@ -703,33 +717,36 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                         title: '11. Grupo Edades (Capacitaciones)',
                                         color: '#0891b2',
                                         items: [
-                                            { nombre: 'Niños (0–13 años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.ninos || 0 },
-                                            { nombre: 'Jóvenes (14–28 años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.jovenes || 0 },
-                                            { nombre: 'Adultos (29–59 años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.adultos || 0 },
-                                            { nombre: 'Adulto Mayor (60+ años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.adulto_mayor || 0 },
+                                            { nombre: 'Niños (0–13 años)', total: activeTrainingDemo.grupos_edad?.ninos || 0 },
+                                            { nombre: 'Jóvenes (14–28 años)', total: activeTrainingDemo.grupos_edad?.jovenes || 0 },
+                                            { nombre: 'Adultos (29–59 años)', total: activeTrainingDemo.grupos_edad?.adultos || 0 },
+                                            { nombre: 'Adulto Mayor (60+ años)', total: activeTrainingDemo.grupos_edad?.adulto_mayor || 0 },
+                                            ...((activeTrainingDemo.grupos_edad?.sin_registrar || 0) > 0
+                                                ? [{ nombre: 'Sin Edad Registrada', total: activeTrainingDemo.grupos_edad.sin_registrar }]
+                                                : []),
                                         ],
                                     },
                                     {
                                         title: '12. Grupo Géneros (Capacitaciones)',
                                         color: '#db2777',
                                         items: [
-                                            { nombre: 'Femenino', total: dependencia_formacion.demografia_capacitaciones.generos?.femenino || 0 },
-                                            { nombre: 'Masculino', total: dependencia_formacion.demografia_capacitaciones.generos?.masculino || 0 },
-                                            { nombre: 'Otro / No esp.', total: dependencia_formacion.demografia_capacitaciones.generos?.otro || 0 },
+                                            { nombre: 'Femenino', total: activeTrainingDemo.generos?.femenino || 0 },
+                                            { nombre: 'Masculino', total: activeTrainingDemo.generos?.masculino || 0 },
+                                            { nombre: 'Otro / No esp.', total: activeTrainingDemo.generos?.otro || 0 },
                                         ].filter((g) => g.total > 0 || g.nombre !== 'Otro / No esp.'),
                                     },
                                     {
                                         title: '13. Grupo Educativo (Capacitaciones)',
                                         color: '#2563eb',
-                                        items: dependencia_formacion.demografia_capacitaciones.nivel_educativo || [],
+                                        items: activeTrainingDemo.nivel_educativo || [],
                                     },
                                     {
                                         title: '14. Grupo Víctima / Enfoque Poblacional (Capacitaciones)',
                                         color: '#7c3aed',
-                                        items: dependencia_formacion.demografia_capacitaciones.grupos_poblacionales || [],
+                                        items: activeTrainingDemo.grupos_poblacionales || [],
                                     },
                                 ].map((sec) => {
-                                    const base = dependencia_formacion.demografia_capacitaciones.total_asistentes || 1;
+                                    const base = activeTrainingDemo.total_asistentes || 1;
                                     const chartData = sec.items.map((item: any) => {
                                         const pct = item.porcentaje !== undefined ? item.porcentaje : Math.round(((item.total || 0) / base) * 1000) / 10;
                                         return {
