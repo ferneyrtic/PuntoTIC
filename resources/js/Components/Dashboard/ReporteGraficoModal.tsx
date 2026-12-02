@@ -597,28 +597,39 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                     </div>
 
                     {/* ========================================================= */}
-                    {/* PÁGINA 4: INFORME DE METAS (ETNIAS, EDUCACIÓN, OCUPACIÓN, POBLACIÓN) */}
+                    {/* PÁGINA 4: DEMOGRAFÍA TODOS LOS SERVICIOS (INCL. IMPRESIONES) */}
                     {/* ========================================================= */}
-                    <div className="a4-page bg-white w-[800px] p-8 rounded-2xl shadow-lg border border-slate-300 text-slate-900 font-sans shrink-0">
-                        <div className="grid grid-cols-1 gap-4">
+                    <div className="a4-page bg-white w-[800px] p-7 rounded-2xl shadow-lg border border-slate-300 text-slate-900 font-sans shrink-0">
+                        <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+                            <div>
+                                <h2 className="text-sm font-black text-slate-900 uppercase tracking-tight">
+                                    Demografía General — Todos los Servicios Prestados (Incluye Impresiones)
+                                </h2>
+                                <p className="text-[11px] text-slate-500 font-medium">
+                                    Muestra total: <strong>{dependencia_formacion?.total_ciudadanos_analizados || 0} ciudadanos únicos</strong> · Mujeres: <strong>{dependencia_formacion?.genero?.femenino || 0}</strong> · Hombres: <strong>{dependencia_formacion?.genero?.masculino || 0}</strong>{(dependencia_formacion?.genero?.otro || 0) > 0 ? ` · Otro: ${dependencia_formacion.genero.otro}` : ''}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3.5">
                             {[
                                 {
-                                    title: '7. Distribución Etnias',
+                                    title: '7. Grupo Étnico (Todos los Servicios)',
                                     items: dependencia_formacion?.etnias || [],
                                     color: '#059669',
                                 },
                                 {
-                                    title: '8. Distribución Nivel Educativo',
+                                    title: '8. Nivel Educativo (Todos los Servicios)',
                                     items: dependencia_formacion?.nivel_educativo_distribucion || [],
                                     color: '#2563eb',
                                 },
                                 {
-                                    title: '9. Distribución Ocupación',
+                                    title: '9. Ocupación (Todos los Servicios)',
                                     items: dependencia_formacion?.ocupacion || [],
                                     color: '#7c3aed',
                                 },
                                 {
-                                    title: '10. Distribución Poblacional',
+                                    title: '10. Grupo Poblacional (Todos los Servicios)',
                                     items: dependencia_formacion?.grupos_poblacionales || [],
                                     color: '#d97706',
                                 },
@@ -629,8 +640,8 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     label: item.porcentaje !== undefined ? `${item.total} (${item.porcentaje}%)` : `${item.total}`,
                                 }));
                                 return (
-                                    <div key={sec.title} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50">
-                                        <div className="flex items-center justify-between mb-1.5">
+                                    <div key={sec.title} className="p-3 rounded-xl border border-slate-200 bg-slate-50/50">
+                                        <div className="flex items-center justify-between mb-1">
                                             <h3 className="text-xs font-black text-slate-800 uppercase tracking-tight">
                                                 {sec.title}
                                             </h3>
@@ -641,7 +652,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                         {chartData.length > 0 ? (
                                             <BarChart
                                                 width={736}
-                                                height={155}
+                                                height={145}
                                                 data={chartData}
                                                 layout="vertical"
                                                 margin={{ top: 2, right: 75, left: 10, bottom: 2 }}
@@ -662,10 +673,107 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                             })}
                         </div>
 
-                        <div className="mt-4 pt-3 border-t border-slate-200 text-center text-[10px] text-slate-400">
-                            PuntoTIC · Informe de Metas · {scope?.nombre || 'Consolidado'}
+                        <div className="mt-3 pt-2.5 border-t border-slate-200 text-center text-[10px] text-slate-400">
+                            PuntoTIC · Demografía General de Servicios · {scope?.nombre || 'Consolidado'}
                         </div>
                     </div>
+
+                    {/* ========================================================= */}
+                    {/* PÁGINA 5: DEMOGRAFÍA EXCLUSIVA DE CAPACITACIONES          */}
+                    {/* ========================================================= */}
+                    {dependencia_formacion?.demografia_capacitaciones && (
+                        <div className="a4-page bg-white w-[800px] p-7 rounded-2xl shadow-lg border border-slate-300 text-slate-900 font-sans shrink-0">
+                            <div className="flex items-center justify-between border-b border-slate-200 pb-2.5 mb-3">
+                                <div>
+                                    <h2 className="text-sm font-black text-purple-900 uppercase tracking-tight">
+                                        Demografía Exclusiva de Capacitaciones y Formación
+                                    </h2>
+                                    <p className="text-[11px] text-slate-500 font-medium">
+                                        Participantes únicos en cursos y talleres: <strong>{dependencia_formacion.demografia_capacitaciones.total_asistentes || 0} ciudadanos</strong> · Víctimas del Conflicto: <strong>{dependencia_formacion.demografia_capacitaciones.total_victimas || 0} ({dependencia_formacion.demografia_capacitaciones.porcentaje_victimas || 0}%)</strong>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3.5">
+                                {[
+                                    {
+                                        title: '11. Grupo Edades (Capacitaciones)',
+                                        color: '#0891b2',
+                                        items: [
+                                            { nombre: 'Niños (0–13 años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.ninos || 0 },
+                                            { nombre: 'Jóvenes (14–28 años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.jovenes || 0 },
+                                            { nombre: 'Adultos (29–59 años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.adultos || 0 },
+                                            { nombre: 'Adulto Mayor (60+ años)', total: dependencia_formacion.demografia_capacitaciones.grupos_edad?.adulto_mayor || 0 },
+                                        ],
+                                    },
+                                    {
+                                        title: '12. Grupo Géneros (Capacitaciones)',
+                                        color: '#db2777',
+                                        items: [
+                                            { nombre: 'Femenino', total: dependencia_formacion.demografia_capacitaciones.generos?.femenino || 0 },
+                                            { nombre: 'Masculino', total: dependencia_formacion.demografia_capacitaciones.generos?.masculino || 0 },
+                                            { nombre: 'Otro / No esp.', total: dependencia_formacion.demografia_capacitaciones.generos?.otro || 0 },
+                                        ].filter((g) => g.total > 0 || g.nombre !== 'Otro / No esp.'),
+                                    },
+                                    {
+                                        title: '13. Grupo Educativo (Capacitaciones)',
+                                        color: '#2563eb',
+                                        items: dependencia_formacion.demografia_capacitaciones.nivel_educativo || [],
+                                    },
+                                    {
+                                        title: '14. Grupo Víctima / Enfoque Poblacional (Capacitaciones)',
+                                        color: '#7c3aed',
+                                        items: dependencia_formacion.demografia_capacitaciones.grupos_poblacionales || [],
+                                    },
+                                ].map((sec) => {
+                                    const base = dependencia_formacion.demografia_capacitaciones.total_asistentes || 1;
+                                    const chartData = sec.items.slice(0, 6).map((item: any) => {
+                                        const pct = item.porcentaje !== undefined ? item.porcentaje : Math.round(((item.total || 0) / base) * 1000) / 10;
+                                        return {
+                                            name: item.nombre && item.nombre.length > 26 ? item.nombre.substring(0, 24) + '...' : item.nombre,
+                                            total: item.total || 0,
+                                            label: `${item.total || 0} (${pct}%)`,
+                                        };
+                                    });
+                                    return (
+                                        <div key={sec.title} className="p-3 rounded-xl border border-slate-200 bg-slate-50/50">
+                                            <div className="flex items-center justify-between mb-1">
+                                                <h3 className="text-xs font-black text-slate-800 uppercase tracking-tight">
+                                                    {sec.title}
+                                                </h3>
+                                                <span className="text-[10px] font-bold text-slate-500">
+                                                    {dependencia_formacion.demografia_capacitaciones.total_asistentes || 0} asistentes únicos
+                                                </span>
+                                            </div>
+                                            {dependencia_formacion.demografia_capacitaciones.total_asistentes > 0 && chartData.length > 0 ? (
+                                                <BarChart
+                                                    width={736}
+                                                    height={140}
+                                                    data={chartData}
+                                                    layout="vertical"
+                                                    margin={{ top: 2, right: 75, left: 10, bottom: 2 }}
+                                                >
+                                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
+                                                    <XAxis type="number" fontSize={9} stroke="#64748B" allowDecimals={false} />
+                                                    <YAxis dataKey="name" type="category" fontSize={9} stroke="#475569" width={190} tickLine={false} />
+                                                    <Tooltip formatter={(val: any) => [`${val} asistentes`, 'Total']} />
+                                                    <Bar dataKey="total" fill={sec.color} radius={[0, 4, 4, 0]} isAnimationActive={false}>
+                                                        <LabelList dataKey="label" position="right" fill="#0f172a" fontSize={9.5} fontWeight={800} />
+                                                    </Bar>
+                                                </BarChart>
+                                            ) : (
+                                                <div className="text-xs text-slate-400 py-6 text-center">Sin capacitaciones registradas en el período</div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="mt-3 pt-2.5 border-t border-slate-200 text-center text-[10px] text-slate-400">
+                                PuntoTIC · Demografía de Capacitaciones · {scope?.nombre || 'Consolidado'}
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>,

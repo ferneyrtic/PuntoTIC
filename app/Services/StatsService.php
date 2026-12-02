@@ -1005,8 +1005,7 @@ class StatsService
                 else $etarios['adulto_mayor']++;
             }
 
-            $gp = mb_strtolower(trim((string) ($c->g_poblacional ?? '')));
-            if (str_contains($gp, 'victim') || str_contains($gp, 'víctim')) {
+            if ($this->normalizeGrupoPoblacional($c->g_poblacional ?? null) === 'Víctimas del Conflicto') {
                 $victimasCount++;
             }
         }

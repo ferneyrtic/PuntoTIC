@@ -1493,28 +1493,52 @@ export default function Dashboard({
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {[
                                 {
-                                    title: '1. Distribución Etnias',
-                                    subtitle: 'Pertenencia étnica de los ciudadanos atendidos',
+                                    title: '1. Grupo Étnico (Todos los Servicios)',
+                                    subtitle: 'Pertenencia étnica de los ciudadanos atendidos (incluye impresiones)',
                                     items: stats.dependencia_formacion.etnias || [],
                                     color: '#059669',
                                 },
                                 {
-                                    title: '2. Distribución Nivel Educativo',
-                                    subtitle: 'Escolaridad de los beneficiarios',
+                                    title: '2. Nivel Educativo (Todos los Servicios)',
+                                    subtitle: 'Escolaridad de los beneficiarios atendidos',
                                     items: stats.dependencia_formacion.nivel_educativo_distribucion || [],
                                     color: '#2563eb',
                                 },
                                 {
-                                    title: '3. Distribución Ocupación',
+                                    title: '3. Ocupación (Todos los Servicios)',
                                     subtitle: 'Actividad ocupacional declarada',
                                     items: stats.dependencia_formacion.ocupacion || [],
                                     color: '#7c3aed',
                                 },
                                 {
-                                    title: '4. Distribución Poblacional',
+                                    title: '4. Grupo Poblacional (Todos los Servicios)',
                                     subtitle: 'Grupos poblacionales y enfoque diferencial',
                                     items: stats.dependencia_formacion.grupos_poblacionales || [],
                                     color: '#d97706',
+                                },
+                                {
+                                    title: '5. Géneros (Todos los Servicios)',
+                                    subtitle: 'Distribución por género (incluye impresiones)',
+                                    items: [
+                                        {
+                                            nombre: 'Femenino',
+                                            total: stats.dependencia_formacion.genero?.femenino || 0,
+                                            porcentaje: Math.round(((stats.dependencia_formacion.genero?.femenino || 0) / (stats.dependencia_formacion.total_ciudadanos_analizados || 1)) * 1000) / 10,
+                                        },
+                                        {
+                                            nombre: 'Masculino',
+                                            total: stats.dependencia_formacion.genero?.masculino || 0,
+                                            porcentaje: Math.round(((stats.dependencia_formacion.genero?.masculino || 0) / (stats.dependencia_formacion.total_ciudadanos_analizados || 1)) * 1000) / 10,
+                                        },
+                                        ...((stats.dependencia_formacion.genero?.otro || 0) > 0
+                                            ? [{
+                                                nombre: 'Otro / No esp.',
+                                                total: stats.dependencia_formacion.genero.otro,
+                                                porcentaje: Math.round((stats.dependencia_formacion.genero.otro / (stats.dependencia_formacion.total_ciudadanos_analizados || 1)) * 1000) / 10,
+                                            }]
+                                            : []),
+                                    ],
+                                    color: '#db2777',
                                 },
                             ].map((chart) => (
                                 <div key={chart.title} className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs">
