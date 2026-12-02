@@ -754,7 +754,15 @@ class StatsService
             ->distinct()
             ->pluck('psp.id_form_pvd');
 
-        $uniqueCitizenIds = $visitCitizenIds->merge($loanCitizenIds)->unique()->values()->all();
+        // Incluir ciudadanos que utilizaron servicio de impresiones/copias
+        $printCitizenIds = DB::table('registro_impresion')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->when($targetPointIds, fn ($q) => $q->whereIn('id_punto', $targetPointIds))
+            ->whereNotNull('id_form_pvd')
+            ->distinct()
+            ->pluck('id_form_pvd');
+
+        $uniqueCitizenIds = $visitCitizenIds->merge($loanCitizenIds)->merge($printCitizenIds)->unique()->values()->all();
 
         $citizens = empty($uniqueCitizenIds)
             ? collect()
@@ -762,6 +770,55 @@ class StatsService
                 ->whereIn($pkColumn, $uniqueCitizenIds)
                 ->select(['genero', 'edad', 'fecha_nac', 'nivel_educativo', 'zona', 'grupo_etnico', 'ocupacion', 'g_poblacional'])
                 ->get();
+
+        // Demografía exclusiva de Capacitaciones y Formación (Visitas formativas + Participantes de cursos en salas)
+        $trainingVisitCitizenIds = (clone $visitsQuery)
+            ->where(function ($q) {
+                $q->whereIn('id_categoria', [4, 66, 68])
+                    ->orWhere('servicio', 'like', '%capacita%')
+                    ->orWhere('servicio_texto', 'like', '%capacita%')
+                    ->orWhere('servicio', 'like', '%taller%')
+                    ->orWhere('servicio_texto', 'like', '%taller%')
+                    ->orWhere('servicio', 'like', '%curso%')
+                    ->orWhere('servicio_texto', 'like', '%curso%');
+            })
+            ->whereNotNull('id_form_pvd')
+            ->distinct()
+            ->pluck('id_form_pvd');
+
+        $trainingLoanCitizenIds = DB::table('prestamo_sala_participantes as psp')
+            ->join('prestamo_sala as ps', DB::raw('COALESCE(ps.id_prestamo, ps.id)'), '=', 'psp.id_prestamo')
+            ->whereBetween(
+                DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))'),
+                [$startDate->toDateString(), $endDate->toDateString()]
+            )
+            ->whereNotIn('ps.estado', ['Cancelado', 'Rechazado'])
+            ->when($targetPointIds, function ($q) use ($targetPointIds) {
+                $q->where(function ($sub) use ($targetPointIds) {
+                    $sub->whereIn('ps.id_punto', $targetPointIds)->orWhereIn('ps.id_puntos', $targetPointIds);
+                });
+            })
+            ->where(function ($q) {
+                $q->where('ps.tipo_actividad', 'like', '%curso%')
+                    ->orWhere('ps.tipo_actividad', 'like', '%formativ%')
+                    ->orWhere('ps.tipo_actividad', 'like', '%capacita%')
+                    ->orWhere('ps.tipo_actividad', 'like', '%taller%')
+                    ->orWhere('ps.tipo_actividad', 'like', '%sena%')
+                    ->orWhere('ps.tipo_actividad', 'like', '%educativ%');
+            })
+            ->whereNotNull('psp.id_form_pvd')
+            ->distinct()
+            ->pluck('psp.id_form_pvd');
+
+        $trainingUniqueIds = $trainingVisitCitizenIds->merge($trainingLoanCitizenIds)->unique()->values()->all();
+        $trainingCitizens = empty($trainingUniqueIds)
+            ? collect()
+            : DB::table('form_pvd')
+                ->whereIn($pkColumn, $trainingUniqueIds)
+                ->select(['genero', 'edad', 'fecha_nac', 'nivel_educativo', 'zona', 'grupo_etnico', 'ocupacion', 'g_poblacional'])
+                ->get();
+
+        $trainingDemo = $this->summarizeTrainingDemographics($trainingCitizens);
 
         $totalCitizens = $citizens->count() ?: 1;
 
@@ -910,6 +967,104 @@ class StatsService
             'ocupacion' => $ocupacionDist,
             'grupos_poblacionales' => $poblacionalDist,
             'zona_residencia' => $zonaOrigen,
+            'demografia_capacitaciones' => $trainingDemo,
+        ];
+    }
+
+    /**
+     * Resume demografía específica de Capacitaciones:
+     * Grupos de Edades, Géneros, Nivel Educativo y Población Víctima / Enfoque.
+     */
+    protected function summarizeTrainingDemographics($trainingCitizens): array
+    {
+        $total = $trainingCitizens->count();
+        $div = $total ?: 1;
+
+        $generos = ['femenino' => 0, 'masculino' => 0, 'otro' => 0];
+        $etarios = ['ninos' => 0, 'jovenes' => 0, 'adultos' => 0, 'adulto_mayor' => 0];
+        $victimasCount = 0;
+
+        foreach ($trainingCitizens as $c) {
+            $gen = mb_strtoupper(trim($c->genero ?? ''));
+            if ($gen === 'FEMENINO' || str_starts_with($gen, 'FEM')) {
+                $generos['femenino']++;
+            } elseif ($gen === 'MASCULINO' || str_starts_with($gen, 'MASC')) {
+                $generos['masculino']++;
+            } else {
+                $generos['otro']++;
+            }
+
+            $edad = null;
+            if (is_numeric($c->edad) && (int) $c->edad > 0) {
+                $edad = (int) $c->edad;
+            } elseif ($c->fecha_nac) {
+                try {
+                    $edad = Carbon::parse($c->fecha_nac)->age;
+                } catch (\Exception $e) {
+                    $edad = null;
+                }
+            }
+            if ($edad !== null) {
+                if ($edad <= 13) $etarios['ninos']++;
+                elseif ($edad <= 28) $etarios['jovenes']++;
+                elseif ($edad <= 59) $etarios['adultos']++;
+                else $etarios['adulto_mayor']++;
+            }
+
+            $gp = mb_strtolower(trim((string) ($c->g_poblacional ?? '')));
+            if (str_contains($gp, 'victim') || str_contains($gp, 'víctim')) {
+                $victimasCount++;
+            }
+        }
+
+        $educacion = $trainingCitizens
+            ->groupBy(function ($c) {
+                $v = mb_strtoupper(trim((string) ($c->nivel_educativo ?? '')));
+                if ($v === '' || $v === 'NULL') return 'Sin Registrar';
+                if (str_contains($v, 'BACHILLERATO')) return str_contains($v, 'INCOMPLETO') ? 'Bachillerato Incompleto' : 'Bachillerato';
+                if (str_contains($v, 'PRIMARIA')) return str_contains($v, 'INCOMPLETA') ? 'Primaria Incompleta' : 'Primaria';
+                if (str_contains($v, 'TECNOLOG')) return 'Tecnológico';
+                if (str_contains($v, 'TECNIC') || str_contains($v, 'TÉCNIC')) return 'Técnico';
+                if (str_contains($v, 'PROFESIONAL') || str_contains($v, 'UNIVERSIT')) return 'Universitario / Profesional';
+                if (str_contains($v, 'POSGRADO')) return 'Posgrado';
+                if ($v === 'NINGUNO' || $v === 'NINGUNA') return 'Ninguno';
+                return mb_convert_case(mb_strtolower($v), MB_CASE_TITLE, 'UTF-8');
+            })
+            ->map(fn ($group, $label) => [
+                'nombre' => $label,
+                'total' => $group->count(),
+                'porcentaje' => round(($group->count() / $div) * 100, 1),
+            ])
+            ->sortByDesc('total')
+            ->take(6)
+            ->values()
+            ->toArray();
+
+        $poblacional = $trainingCitizens
+            ->groupBy(function ($c) {
+                $v = trim((string) ($c->g_poblacional ?? ''));
+                if ($v === '' || mb_strtoupper($v) === 'NULL') return 'Ninguno / General';
+                if (str_contains(mb_strtolower($v), 'victim') || str_contains(mb_strtolower($v), 'víctim')) return 'Víctimas del Conflicto';
+                return mb_convert_case(mb_strtolower($v), MB_CASE_TITLE, 'UTF-8');
+            })
+            ->map(fn ($group, $label) => [
+                'nombre' => $label,
+                'total' => $group->count(),
+                'porcentaje' => round(($group->count() / $div) * 100, 1),
+            ])
+            ->sortByDesc('total')
+            ->take(6)
+            ->values()
+            ->toArray();
+
+        return [
+            'total_asistentes' => $total,
+            'generos' => $generos,
+            'grupos_edad' => $etarios,
+            'nivel_educativo' => $educacion,
+            'total_victimas' => $victimasCount,
+            'porcentaje_victimas' => $total > 0 ? round(($victimasCount / $total) * 100, 1) : 0,
+            'grupos_poblacionales' => $poblacional,
         ];
     }
 

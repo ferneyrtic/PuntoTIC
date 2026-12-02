@@ -133,6 +133,15 @@ interface Props {
             nivel_educativo_distribucion?: Array<{ nombre: string; total: number; porcentaje: number }>;
             etnias?: Array<{ nombre: string; total: number; porcentaje: number }>;
             ocupacion?: Array<{ nombre: string; total: number; porcentaje: number }>;
+            demografia_capacitaciones?: {
+                total_asistentes: number;
+                generos: { femenino: number; masculino: number; otro: number };
+                grupos_edad: { ninos: number; jovenes: number; adultos: number; adulto_mayor: number };
+                nivel_educativo: Array<{ nombre: string; total: number; porcentaje: number }>;
+                total_victimas: number;
+                porcentaje_victimas: number;
+                grupos_poblacionales: Array<{ nombre: string; total: number; porcentaje: number }>;
+            };
             grupos_poblacionales?: Array<{ nombre: string; total: number; porcentaje: number }>;
             zona_residencia: {
                 urbana: number;
@@ -1364,12 +1373,111 @@ export default function Dashboard({
                         </div>
                     </div>
 
-                    {/* Gráficas para Informe de Metas (6 Distribuciones Clave) */}
+                    {/* Demografía Exclusiva de Capacitaciones y Formación */}
+                    {stats.dependencia_formacion.demografia_capacitaciones && (
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-purple-200/80 dark:border-purple-900/40 p-5 sm:p-6 shadow-xs space-y-4">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+                                <div>
+                                    <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
+                                        <GraduationCap className="w-5 h-5 text-purple-600" />
+                                        <span>Demografía de Capacitaciones y Formación</span>
+                                    </h2>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                                        Perfil exclusivo de asistentes a cursos, talleres y formación ({stats.dependencia_formacion.demografia_capacitaciones.total_asistentes.toLocaleString()} ciudadanos únicos)
+                                    </p>
+                                </div>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 self-start sm:self-auto">
+                                    Víctimas del Conflicto: {stats.dependencia_formacion.demografia_capacitaciones.total_victimas} ({stats.dependencia_formacion.demografia_capacitaciones.porcentaje_victimas}%)
+                                </span>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                {/* 1. Grupo Edades */}
+                                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2.5">
+                                    <div className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">
+                                        1. Grupos de Edades
+                                    </div>
+                                    <div className="space-y-1.5 text-xs">
+                                        {[
+                                            { label: 'Niños (0–13)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.ninos },
+                                            { label: 'Jóvenes (14–28)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.jovenes },
+                                            { label: 'Adultos (29–59)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.adultos },
+                                            { label: 'Adulto Mayor (60+)', val: stats.dependencia_formacion.demografia_capacitaciones.grupos_edad.adulto_mayor },
+                                        ].map((item) => (
+                                            <div key={item.label} className="flex items-center justify-between">
+                                                <span className="text-slate-600 dark:text-slate-300 font-medium">{item.label}</span>
+                                                <span className="font-black text-slate-900 dark:text-white tabular-nums">{item.val}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* 2. Grupo Géneros */}
+                                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2.5">
+                                    <div className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">
+                                        2. Géneros
+                                    </div>
+                                    <div className="space-y-1.5 text-xs">
+                                        {[
+                                            { label: 'Femenino', val: stats.dependencia_formacion.demografia_capacitaciones.generos.femenino },
+                                            { label: 'Masculino', val: stats.dependencia_formacion.demografia_capacitaciones.generos.masculino },
+                                            { label: 'Otro / No binario', val: stats.dependencia_formacion.demografia_capacitaciones.generos.otro },
+                                        ].map((item) => (
+                                            <div key={item.label} className="flex items-center justify-between">
+                                                <span className="text-slate-600 dark:text-slate-300 font-medium">{item.label}</span>
+                                                <span className="font-black text-slate-900 dark:text-white tabular-nums">{item.val}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* 3. Grupo Educativo */}
+                                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2.5">
+                                    <div className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">
+                                        3. Nivel Educativo
+                                    </div>
+                                    <div className="space-y-1.5 text-xs">
+                                        {stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.length > 0 ? (
+                                            stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.slice(0, 4).map((ed) => (
+                                                <div key={ed.nombre} className="flex items-center justify-between gap-2">
+                                                    <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{ed.nombre}</span>
+                                                    <span className="font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ed.total}</span>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <span className="text-slate-400">Sin registros en el período</span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* 4. Grupo Víctima / Enfoque Poblacional */}
+                                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-2.5">
+                                    <div className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wide">
+                                        4. Víctimas y Enfoque
+                                    </div>
+                                    <div className="space-y-1.5 text-xs">
+                                        {stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.length > 0 ? (
+                                            stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.slice(0, 4).map((gp) => (
+                                                <div key={gp.nombre} className="flex items-center justify-between gap-2">
+                                                    <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{gp.nombre}</span>
+                                                    <span className="font-black text-slate-900 dark:text-white tabular-nums shrink-0">{gp.total}</span>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <span className="text-slate-400">Sin registros en el período</span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Gráficas para Informe de Metas (6 Distribuciones Clave — Todos los Servicios Incluyendo Impresiones) */}
                     <div className="space-y-4">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
-                                <h2 className="text-base font-black text-slate-900">Gráficas para Informe de Metas</h2>
-                                <p className="text-xs text-slate-500">Etnias, Nivel Educativo, Ocupación, Grupo Poblacional, Género y Servicios Prestados</p>
+                                <h2 className="text-base font-black text-slate-900 dark:text-white">Gráficas para Informe de Metas (Todos los Servicios)</h2>
+                                <p className="text-xs text-slate-500 dark:text-slate-400">Incluye Visitas, Salas e Impresiones: Grupo Étnico, Nivel Educativo, Ocupación, Grupo Poblacional y Género</p>
                             </div>
                             <button
                                 type="button"
