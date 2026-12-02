@@ -104,8 +104,8 @@ Route::middleware(['auth'])->group(function () {
         Route::post('campos-dinamicos/{campo}/delete', [DynamicFieldController::class, 'destroy'])->name('campos-dinamicos.destroy.post');
     });
 
-    // Configuración y Auditoría del Sistema (Blindada: Exclusivo para Administrador / Super Admin)
-    Route::middleware(['role:Administrador|Super Administrador|Super Admin'])->group(function () {
+    // Configuración y Auditoría del Sistema (Blindada: Administrador / Super Admin / Coordinador General con isAdmin)
+    Route::middleware(['role:Administrador|Super Administrador|Super Admin|Coordinador General'])->group(function () {
         Route::get('/configuracion', [SettingController::class, 'index'])->name('configuracion.index');
         Route::post('/configuracion', [SettingController::class, 'update'])->name('configuracion.update');
         Route::get('/auditoria', [AuditLogController::class, 'index'])->name('auditoria.index');
