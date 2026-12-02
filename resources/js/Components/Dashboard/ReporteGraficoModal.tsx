@@ -117,7 +117,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
         total: t.total,
     }));
 
-    const dataSalas = (dependencia_salas?.actividades || []).slice(0, 5).map((a: any) => ({
+    const dataSalas = (dependencia_salas?.actividades || []).map((a: any) => ({
         name: a.tipo && a.tipo.length > 30 ? a.tipo.substring(0, 28) + '...' : a.tipo,
         fullName: a.tipo,
         eventos: a.eventos,

@@ -282,14 +282,7 @@ class ExportService
         }
         if (! empty($filters['id_categoria'])) {
             $catInt = (int) $filters['id_categoria'];
-            $legacyPatterns = match ($catInt) {
-                63 => ['%tramite%', '%trámite%', '%certificado%', '%sisben%', '%sisbén%', '%gobierno digital%'],
-                64 => ['%sala de inform%', '%conectividad%', '%internet%', '%refuerzo%', '%navega%'],
-                65 => ['%impresi%', '%fotocopi%', '%escan%', '%digitaliz%'],
-                66 => ['%capacita%', '%taller%', '%curso%', '%formaci%', '%alfabetiz%'],
-                67 => ['%salón%', '%salon%', '%prestamo%', '%préstamo%', '%entretenimiento%', '%reuni%'],
-                default => [],
-            };
+            $legacyPatterns = Visit::legacyCategoryPatterns($catInt);
             $query->where(function ($q) use ($catInt, $legacyPatterns) {
                 $q->where('v.id_categoria', $catInt);
                 if (! empty($legacyPatterns)) {

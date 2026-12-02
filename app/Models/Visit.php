@@ -160,6 +160,18 @@ class Visit extends Model
         return $pointId ? $query->where('id_punto', $pointId) : $query;
     }
 
+    public static function legacyCategoryPatterns(int $catInt): array
+    {
+        return match ($catInt) {
+            63 => ['%tramite%', '%trámite%', '%certificado%', '%sisben%', '%sisbén%', '%gobierno digital%'],
+            64 => ['%sala de inform%', '%conectividad%', '%internet%', '%refuerzo%', '%navega%', '%entretenimiento%', '%emisora%'],
+            65 => ['%impresi%', '%fotocopi%', '%escan%', '%digitaliz%'],
+            66 => ['%capacita%', '%taller%', '%curso%', '%formaci%', '%alfabetiz%', '%inducci%'],
+            67 => ['%salón%', '%salon%', '%prestamo%', '%préstamo%', '%espacio%', '%reuni%'],
+            default => [],
+        };
+    }
+
     public function scopeFilterByCategory(Builder $query, $catId): Builder
     {
         if (! $catId) {
@@ -167,14 +179,7 @@ class Visit extends Model
         }
 
         $catInt = (int) $catId;
-        $legacyPatterns = match ($catInt) {
-            63 => ['%tramite%', '%trámite%', '%certificado%', '%sisben%', '%sisbén%', '%gobierno digital%'],
-            64 => ['%sala de inform%', '%conectividad%', '%internet%', '%refuerzo%', '%navega%'],
-            65 => ['%impresi%', '%fotocopi%', '%escan%', '%digitaliz%'],
-            66 => ['%capacita%', '%taller%', '%curso%', '%formaci%', '%alfabetiz%'],
-            67 => ['%salón%', '%salon%', '%prestamo%', '%préstamo%', '%entretenimiento%', '%reuni%'],
-            default => [],
-        };
+        $legacyPatterns = self::legacyCategoryPatterns($catInt);
 
         return $query->where(function (Builder $q) use ($catInt, $legacyPatterns) {
             $q->where('id_categoria', $catInt);

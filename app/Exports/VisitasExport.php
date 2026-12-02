@@ -22,7 +22,7 @@ class VisitasExport implements FromCollection, WithHeadings, WithMapping, WithCo
     public const DEFAULT_COLUMNS = [
         'documento', 'nombres', 'apellidos', 'edad', 'genero',
         'telefono', 'correo', 'barrio', 'zona', 'estrato',
-        'nivel_educativo', 'grupo_etnico', 't_aseguramiento',
+        'nivel_educativo', 'ocupacion', 'grupo_etnico', 'g_poblacional', 't_aseguramiento',
         'punto', 'categoria', 'subcategoria', 'descripcion',
         'duracion', 'gestor', 'fecha_visita',
     ];
