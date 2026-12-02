@@ -472,7 +472,7 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user, trai
                                     3. Categorías de Atención
                                 </h3>
                                 <span className="text-[10px] font-bold text-slate-500">
-                                    {dataCategorias.reduce((acc: number, c: any) => acc + (c.visitas || 0), 0)} atenciones
+                                    {dataCategorias.reduce((acc: number, c: any) => acc + (c.visitas || 0), 0)} atenciones ({kpis?.visitas_individuales ?? 0} indiv. + {kpis?.asistentes_salas ?? 0} en salas · de {kpis?.ciudadanos_unicos ?? 0} únicos)
                                 </span>
                             </div>
                             <div className="h-60 w-full flex items-center justify-center">

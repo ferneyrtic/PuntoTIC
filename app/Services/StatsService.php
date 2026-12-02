@@ -1210,6 +1210,9 @@ class StatsService
             }
         }
 
+        $catVisitasIndiv = $catCounts;
+        $asistentesSalasTotal = 0;
+
         // Sumar los asistentes a cursos y préstamos de sala a la categoría de Salas
         if (isset($catByKey['salas']) && isset($catCounts[$catByKey['salas']->id_categoria])) {
             $loansQuery = $this->withEffectiveRoomLoanAttendees(RoomLoan::query());
@@ -1219,16 +1222,20 @@ class StatsService
                 });
             }
             $dateLoanCol = DB::raw('COALESCE(NULLIF(prestamo_sala.fecha_prestamo, "0000-00-00"), DATE(prestamo_sala.created_at))');
-            $asistentesSalas = (int) ($loansQuery
+            $asistentesSalasTotal = (int) ($loansQuery
                 ->whereBetween($dateLoanCol, [$startDate->toDateString(), $endDate->toDateString()])
                 ->selectRaw("COALESCE(SUM({$this->effectiveAttendeesSql()}), 0) as total_eff")
                 ->value('total_eff') ?? 0);
-            $catCounts[$catByKey['salas']->id_categoria] += $asistentesSalas;
+            $catCounts[$catByKey['salas']->id_categoria] += $asistentesSalasTotal;
         }
 
+        $salasCatId = $catByKey['salas']->id_categoria ?? null;
+
         return $categories
-            ->map(function ($cat) use ($catCounts, $totalVisitas) {
+            ->map(function ($cat) use ($catCounts, $catVisitasIndiv, $asistentesSalasTotal, $salasCatId, $totalVisitas) {
                 $count = $catCounts[$cat->id_categoria] ?? 0;
+                $indiv = $catVisitasIndiv[$cat->id_categoria] ?? 0;
+                $salas = ($cat->id_categoria === $salasCatId) ? $asistentesSalasTotal : 0;
                 $pct = $totalVisitas > 0 ? round(($count / $totalVisitas) * 100, 1) : 0;
 
                 return [
@@ -1237,6 +1244,8 @@ class StatsService
                     'color' => $cat->color,
                     'icono' => $cat->icono,
                     'total_visitas' => $count,
+                    'visitas_individuales' => $indiv,
+                    'asistentes_salas' => $salas,
                     'porcentaje' => $pct,
                 ];
             })
