@@ -581,7 +581,7 @@ export default function Dashboard({
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 line-clamp-2 min-h-[32px]">
                                 {(kpis as any).visitas_individuales !== undefined
-                                    ? `${((kpis as any).visitas_individuales || 0).toLocaleString()} visitas indiv. + ${(kpis.asistentes_salas || 0).toLocaleString()} asist. en salas`
+                                    ? `${((kpis as any).visitas_individuales || 0).toLocaleString()} visitas individuales + ${(kpis.asistentes_salas || 0).toLocaleString()} asistentes en salas`
                                     : 'Atenciones y servicios ciudadanos registrados'}
                             </p>
                         </div>
@@ -1357,7 +1357,11 @@ export default function Dashboard({
                         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
                             <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Asistencias a Formación</div>
                             <div className="text-3xl font-black text-purple-700">{stats.dependencia_formacion.total_formacion_visitas}</div>
-                            <div className="text-[11px] text-slate-400">talleres y capacitaciones en {periodo.label}</div>
+                            <div className="text-[11px] text-slate-400">
+                                {(stats.dependencia_formacion as any).formacion_visitas_individuales !== undefined
+                                    ? `${(stats.dependencia_formacion as any).formacion_visitas_individuales} individuales + ${(stats.dependencia_formacion as any).formacion_asistentes_salas} en cursos de sala`
+                                    : `talleres y capacitaciones en ${periodo.label}`}
+                            </div>
                         </div>
 
                         <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
@@ -1440,7 +1444,7 @@ export default function Dashboard({
                                     </div>
                                     <div className="space-y-1.5 text-xs">
                                         {stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.length > 0 ? (
-                                            stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.slice(0, 4).map((ed) => (
+                                            stats.dependencia_formacion.demografia_capacitaciones.nivel_educativo.map((ed) => (
                                                 <div key={ed.nombre} className="flex items-center justify-between gap-2">
                                                     <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{ed.nombre}</span>
                                                     <span className="font-black text-slate-900 dark:text-white tabular-nums shrink-0">{ed.total}</span>
@@ -1459,7 +1463,7 @@ export default function Dashboard({
                                     </div>
                                     <div className="space-y-1.5 text-xs">
                                         {stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.length > 0 ? (
-                                            stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.slice(0, 4).map((gp) => (
+                                            stats.dependencia_formacion.demografia_capacitaciones.grupos_poblacionales.map((gp) => (
                                                 <div key={gp.nombre} className="flex items-center justify-between gap-2">
                                                     <span className="text-slate-600 dark:text-slate-300 font-medium truncate">{gp.nombre}</span>
                                                     <span className="font-black text-slate-900 dark:text-white tabular-nums shrink-0">{gp.total}</span>

@@ -371,7 +371,7 @@ class StatsService
             ? round((($totalAtencionesHoy - $totalAtencionesAyer) / $totalAtencionesAyer) * 100)
             : ($totalAtencionesHoy > 0 ? 100 : 0);
 
-        // Ciudadanos únicos en el período (visitas individuales + participantes de capacitaciones)
+        // Ciudadanos únicos en el período (visitas individuales + participantes de salas + impresiones)
         $ciudadanosVisitas = (clone $visitasQuery)
             ->whereBetween('created_at', [$startDate, $endDate])
             ->whereNotNull('id_form_pvd')
@@ -380,7 +380,8 @@ class StatsService
 
         $prestamoIdsEnPeriodo = (clone $prestamosQuery)
             ->whereBetween($dateLoanCol, [$startDate->toDateString(), $endDate->toDateString()])
-            ->pluck('id');
+            ->selectRaw('COALESCE(prestamo_sala.id_prestamo, prestamo_sala.id) as eff_id')
+            ->pluck('eff_id');
 
         $ciudadanosPrestamos = DB::table('prestamo_sala_participantes')
             ->whereIn('id_prestamo', $prestamoIdsEnPeriodo)
@@ -388,7 +389,14 @@ class StatsService
             ->distinct()
             ->pluck('id_form_pvd');
 
-        $ciudadanosUnicos = $ciudadanosVisitas->merge($ciudadanosPrestamos)->unique()->count();
+        $ciudadanosImpresiones = DB::table('registro_impresion')
+            ->whereBetween('created_at', [$startDate, $endDate])
+            ->when($targetPointIds, fn ($q) => $q->whereIn('id_punto', $targetPointIds))
+            ->whereNotNull('id_form_pvd')
+            ->distinct()
+            ->pluck('id_form_pvd');
+
+        $ciudadanosUnicos = $ciudadanosVisitas->merge($ciudadanosPrestamos)->merge($ciudadanosImpresiones)->unique()->count();
 
         // Total histórico de ciudadanos registrados en este ámbito
         $ciudadanosQuery = Citizen::query();
@@ -727,6 +735,7 @@ class StatsService
             ->selectRaw("COALESCE(SUM({$this->effectiveAttendeesSql()}), 0) as total_eff")
             ->value('total_eff') ?? 0);
 
+        $formacionVisitasIndiv = $formacionVisitas;
         $formacionVisitas += $asistentesFormacionSalas;
 
         // Obtenemos los ciudadanos únicos atendidos en este período (visitas + participantes de salas)
@@ -952,6 +961,8 @@ class StatsService
 
         return [
             'total_formacion_visitas' => $formacionVisitas,
+            'formacion_visitas_individuales' => $formacionVisitasIndiv,
+            'formacion_asistentes_salas' => $asistentesFormacionSalas,
             'total_ciudadanos_analizados' => $citizens->count(),
             'genero' => $generoStats,
             'grupos_edad' => $etarios,
@@ -1029,7 +1040,6 @@ class StatsService
                 'porcentaje' => round(($group->count() / $div) * 100, 1),
             ])
             ->sortByDesc('total')
-            ->take(6)
             ->values()
             ->toArray();
 
@@ -1041,7 +1051,6 @@ class StatsService
                 'porcentaje' => round(($group->count() / $div) * 100, 1),
             ])
             ->sortByDesc('total')
-            ->take(6)
             ->values()
             ->toArray();
 
