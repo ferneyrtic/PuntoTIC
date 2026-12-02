@@ -18,6 +18,52 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class CiudadanosExport implements FromCollection, WithHeadings, WithMapping, WithColumnWidths, WithStyles, WithEvents
 {
+    public const DEFAULT_COLUMNS = [
+        'id', 'tipo_doc', 'documento', 'nombres', 'apellidos',
+        'fecha_nac', 'edad', 'genero', 'correo', 'telefono',
+        'direccion', 'barrio', 'zona', 'up', 'estrato',
+        'nivel_educativo', 'ocupacion', 'grupo_etnico',
+        'g_poblacional', 't_aseguramiento', 'punto',
+        'visitas_count', 'created_at',
+    ];
+
+    public const HEADER_MAP = [
+        'id' => 'ID',
+        'tipo_doc' => 'Tipo Documento',
+        'documento' => 'N° Documento',
+        'nombres' => 'Nombres',
+        'apellidos' => 'Apellidos',
+        'fecha_nac' => 'Fecha Nacimiento',
+        'edad' => 'Edad',
+        'genero' => 'Género',
+        'correo' => 'Correo Electrónico',
+        'telefono' => 'Teléfono',
+        'direccion' => 'Dirección',
+        'barrio' => 'Barrio / Vereda',
+        'zona' => 'Zona',
+        'up' => 'Unidad Poblacional / Comuna',
+        'estrato' => 'Estrato',
+        'nivel_educativo' => 'Nivel Educativo',
+        'ocupacion' => 'Ocupación',
+        'grupo_etnico' => 'Grupo Étnico',
+        'g_poblacional' => 'Grupo Poblacional',
+        't_aseguramiento' => 'Tipo Aseguramiento',
+        'punto' => 'Punto Registro',
+        'visitas_count' => 'Total Visitas',
+        'created_at' => 'Fecha Registro',
+    ];
+
+    public const COLUMN_WIDTHS_MAP = [
+        'id' => 12, 'tipo_doc' => 16, 'documento' => 18, 'nombres' => 24,
+        'apellidos' => 24, 'fecha_nac' => 18, 'edad' => 10, 'genero' => 14,
+        'correo' => 28, 'telefono' => 16, 'direccion' => 30, 'barrio' => 26,
+        'zona' => 14, 'up' => 26, 'estrato' => 10, 'nivel_educativo' => 22,
+        'ocupacion' => 22, 'grupo_etnico' => 20, 'g_poblacional' => 24,
+        't_aseguramiento' => 22, 'punto' => 28, 'visitas_count' => 14, 'created_at' => 22,
+    ];
+
+    public const NUMERIC_COLUMNS = ['id', 'edad', 'estrato', 'visitas_count'];
+
     public const HEADINGS = [
         'ID',
         'Tipo Documento',
@@ -49,7 +95,17 @@ class CiudadanosExport implements FromCollection, WithHeadings, WithMapping, Wit
         14, 26, 10, 22, 22, 20, 24, 22, 28, 14, 22,
     ];
 
-    public function __construct(protected array $filters = []) {}
+    protected array $selectedColumns;
+
+    public function __construct(
+        protected array $filters = [],
+        ?array $selectedColumns = null
+    ) {
+        $valid = ! empty($selectedColumns)
+            ? array_values(array_intersect($selectedColumns, self::DEFAULT_COLUMNS))
+            : [];
+        $this->selectedColumns = ! empty($valid) ? $valid : self::DEFAULT_COLUMNS;
+    }
 
     public function collection(): Enumerable
     {
@@ -66,46 +122,55 @@ class CiudadanosExport implements FromCollection, WithHeadings, WithMapping, Wit
 
     public function headings(): array
     {
-        return self::HEADINGS;
+        return array_map(
+            fn (string $col) => self::HEADER_MAP[$col] ?? ucfirst($col),
+            $this->selectedColumns
+        );
     }
 
     public function columnWidths(): array
     {
-        return [
-            'A' => 12, 'B' => 16, 'C' => 18, 'D' => 24, 'E' => 24, 'F' => 18,
-            'G' => 10, 'H' => 14, 'I' => 28, 'J' => 16, 'K' => 30, 'L' => 26,
-            'M' => 14, 'N' => 26, 'O' => 10, 'P' => 22, 'Q' => 22, 'R' => 20,
-            'S' => 24, 'T' => 22, 'U' => 28, 'V' => 14, 'W' => 22,
-        ];
+        $widths = [];
+        foreach ($this->selectedColumns as $idx => $col) {
+            $widths[\PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($idx + 1)] = self::COLUMN_WIDTHS_MAP[$col] ?? 20;
+        }
+
+        return $widths;
     }
 
     public function map($c): array
     {
-        return [
-            $c->id_form_pvd,
-            $c->tipoDocumento?->sigla ?? 'CC',
-            $c->documento,
-            $c->nombres,
-            $c->apellidos,
-            $c->fecha_nac?->toDateString(),
-            $c->edad,
-            $c->genero,
-            $c->correo,
-            $c->telefono,
-            $c->direccion,
-            $c->barrio,
-            $c->zona,
-            $c->up,
-            $c->estrato,
-            $c->nivel_educativo,
-            $c->ocupacion,
-            $c->grupo_etnico,
-            $c->g_poblacional,
-            $c->t_aseguramiento,
-            $c->punto?->nombre_punto,
-            $c->visitas_count,
-            $c->created_at?->format('Y-m-d H:i:s'),
-        ];
+        $out = [];
+        foreach ($this->selectedColumns as $col) {
+            $out[] = match ($col) {
+                'id' => $c->id_form_pvd,
+                'tipo_doc' => $c->tipoDocumento?->sigla ?? 'CC',
+                'documento' => $c->documento,
+                'nombres' => $c->nombres,
+                'apellidos' => $c->apellidos,
+                'fecha_nac' => $c->fecha_nac?->toDateString(),
+                'edad' => $c->edad,
+                'genero' => $c->genero,
+                'correo' => $c->correo,
+                'telefono' => $c->telefono,
+                'direccion' => $c->direccion,
+                'barrio' => $c->barrio,
+                'zona' => $c->zona,
+                'up' => $c->up,
+                'estrato' => $c->estrato,
+                'nivel_educativo' => $c->nivel_educativo,
+                'ocupacion' => $c->ocupacion,
+                'grupo_etnico' => $c->grupo_etnico,
+                'g_poblacional' => $c->g_poblacional,
+                't_aseguramiento' => $c->t_aseguramiento,
+                'punto' => $c->punto?->nombre_punto,
+                'visitas_count' => $c->visitas_count,
+                'created_at' => $c->created_at?->format('Y-m-d H:i:s'),
+                default => '',
+            };
+        }
+
+        return $out;
     }
 
     public function styles(Worksheet $sheet): ?array

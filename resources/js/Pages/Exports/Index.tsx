@@ -166,24 +166,58 @@ export default function ExportsIndex({
         { id: 'fecha_visita', label: 'Fecha y Hora de Atención', group: 'Atención' },
     ];
 
+    // Columnas disponibles para Directorio de Ciudadanos
+    const defaultCitizenColumns = [
+        { id: 'id', label: 'ID Registro', group: 'Identificación' },
+        { id: 'tipo_doc', label: 'Tipo de Documento', group: 'Identificación' },
+        { id: 'documento', label: 'N° Documento Cédula', group: 'Identificación' },
+        { id: 'nombres', label: 'Nombres', group: 'Identificación' },
+        { id: 'apellidos', label: 'Apellidos', group: 'Identificación' },
+        { id: 'fecha_nac', label: 'Fecha de Nacimiento', group: 'Demografía' },
+        { id: 'edad', label: 'Edad', group: 'Demografía' },
+        { id: 'genero', label: 'Género', group: 'Demografía' },
+        { id: 'correo', label: 'Correo Electrónico', group: 'Contacto' },
+        { id: 'telefono', label: 'Teléfono / Celular', group: 'Contacto' },
+        { id: 'direccion', label: 'Dirección Residencia', group: 'Ubicación' },
+        { id: 'barrio', label: 'Barrio / Vereda', group: 'Ubicación' },
+        { id: 'zona', label: 'Zona (Urbana/Rural)', group: 'Ubicación' },
+        { id: 'up', label: 'Unidad Poblacional / Comuna', group: 'Ubicación' },
+        { id: 'estrato', label: 'Estrato Socioeconómico', group: 'Demografía' },
+        { id: 'nivel_educativo', label: 'Nivel Educativo', group: 'Demografía' },
+        { id: 'ocupacion', label: 'Ocupación', group: 'Demografía' },
+        { id: 'grupo_etnico', label: 'Grupo Étnico', group: 'Demografía' },
+        { id: 'g_poblacional', label: 'Grupo Poblacional / Enfoque', group: 'Demografía' },
+        { id: 't_aseguramiento', label: 'Tipo de Aseguramiento Salud', group: 'Demografía' },
+        { id: 'punto', label: 'Punto de Registro', group: 'Registro' },
+        { id: 'visitas_count', label: 'Total Visitas Históricas', group: 'Registro' },
+        { id: 'created_at', label: 'Fecha de Registro', group: 'Registro' },
+    ];
+
     const [selectedColumns, setSelectedColumns] = useState<string[]>(
         defaultVisitsColumns.map((c) => c.id)
     );
+    const [selectedCitizenColumns, setSelectedCitizenColumns] = useState<string[]>(
+        defaultCitizenColumns.map((c) => c.id)
+    );
+
+    const activeAvailableColumns = reportType === 'ciudadanos' ? defaultCitizenColumns : defaultVisitsColumns;
+    const activeSelectedColumns = reportType === 'ciudadanos' ? selectedCitizenColumns : selectedColumns;
+    const setActiveSelectedColumns = reportType === 'ciudadanos' ? setSelectedCitizenColumns : setSelectedColumns;
 
     const toggleColumn = (id: string) => {
-        if (selectedColumns.includes(id)) {
-            setSelectedColumns(selectedColumns.filter((c) => c !== id));
+        if (activeSelectedColumns.includes(id)) {
+            setActiveSelectedColumns(activeSelectedColumns.filter((c) => c !== id));
         } else {
-            setSelectedColumns([...selectedColumns, id]);
+            setActiveSelectedColumns([...activeSelectedColumns, id]);
         }
     };
 
     const handleSelectAll = () => {
-        setSelectedColumns(defaultVisitsColumns.map((c) => c.id));
+        setActiveSelectedColumns(activeAvailableColumns.map((c) => c.id));
     };
 
     const handleDeselectAll = () => {
-        setSelectedColumns([]);
+        setActiveSelectedColumns([]);
     };
 
     const handleDownload = () => {
@@ -238,8 +272,12 @@ export default function ExportsIndex({
         if (dateFrom) params.append('fecha_desde', dateFrom);
         if (dateTo) params.append('fecha_hasta', dateTo);
 
-        if (reportType === 'visitas') {
-            selectedColumns.forEach((col) => params.append('columnas[]', col));
+        if (reportType === 'visitas' || reportType === 'ciudadanos') {
+            if (activeSelectedColumns.length === 0) {
+                alert('Selecciona al menos una columna para generar el reporte.');
+                return;
+            }
+            activeSelectedColumns.forEach((col) => params.append('columnas[]', col));
         }
 
         window.location.href = `${route('exportar.download')}?${params.toString()}`;
@@ -649,8 +687,8 @@ export default function ExportsIndex({
                     )}
                 </div>
 
-                {/* Step 3: Selector Dinámico de Columnas (para Visitas) o Info para Asistencia */}
-                {reportType === 'visitas' && (
+                {/* Step 3: Selector Dinámico de Columnas (para Visitas y Ciudadanos) */}
+                {(reportType === 'visitas' || reportType === 'ciudadanos') && (
                     <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
                             <div className="flex items-center gap-2">
@@ -659,10 +697,10 @@ export default function ExportsIndex({
                                 </div>
                                 <div>
                                     <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                                        Personalización de Columnas del Reporte
+                                        Personalización de Columnas ({reportType === 'ciudadanos' ? 'Directorio Ciudadanos' : 'Visitas'})
                                     </h2>
                                     <p className="text-[11px] text-slate-500 font-medium">
-                                        Seleccione exactamente qué campos demográficos e institucionales desea incluir
+                                        Seleccione exactamente qué campos desea incluir en el archivo ({activeSelectedColumns.length} de {activeAvailableColumns.length} seleccionados)
                                     </p>
                                 </div>
                             </div>
@@ -686,8 +724,8 @@ export default function ExportsIndex({
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-                            {defaultVisitsColumns.map((col) => {
-                                const isChecked = selectedColumns.includes(col.id);
+                            {activeAvailableColumns.map((col) => {
+                                const isChecked = activeSelectedColumns.includes(col.id);
                                 return (
                                     <label
                                         key={col.id}
@@ -709,8 +747,8 @@ export default function ExportsIndex({
                             })}
                         </div>
 
-                        {/* Dynamic Custom Fields extra section */}
-                        {dynamicFields.length > 0 && (
+                        {/* Dynamic Custom Fields extra section (solo Visitas) */}
+                        {reportType === 'visitas' && dynamicFields.length > 0 && (
                             <div className="mt-4 pt-4 border-t border-slate-100">
                                 <div className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
                                     <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />

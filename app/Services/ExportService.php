@@ -102,7 +102,7 @@ class ExportService
     /**
      * Exporta el maestro de ciudadanos a Excel o CSV en streaming.
      */
-    public function exportCiudadanos(array $filters = [], string $format = 'xlsx'): BinaryFileResponse
+    public function exportCiudadanos(array $filters = [], ?array $columns = null, string $format = 'xlsx'): BinaryFileResponse
     {
         @ini_set('memory_limit', '512M');
         @set_time_limit(300);
@@ -111,19 +111,35 @@ class ExportService
         $fecha = date('Ymd_His');
         $fileName = "Directorio_Ciudadanos_PVD_Acacias_{$fecha}.{$format}";
 
+        $validCols = ! empty($columns)
+            ? array_values(array_intersect($columns, CiudadanosExport::DEFAULT_COLUMNS))
+            : [];
+        $selectedColumns = ! empty($validCols) ? $validCols : CiudadanosExport::DEFAULT_COLUMNS;
+
         if (! $this->canUseFastStreaming($format)) {
             $writerType = $format === 'csv' ? \Maatwebsite\Excel\Excel::CSV : \Maatwebsite\Excel\Excel::XLSX;
 
-            return Excel::download(new CiudadanosExport($filters), $fileName, $writerType);
+            return Excel::download(new CiudadanosExport($filters, $selectedColumns), $fileName, $writerType);
         }
 
-        $rows = $this->streamCiudadanosRows($filters);
+        $headers = [];
+        $columnWidths = [];
+        $numericColumns = [];
+        foreach ($selectedColumns as $idx => $col) {
+            $headers[] = CiudadanosExport::HEADER_MAP[$col] ?? ucfirst($col);
+            $columnWidths[$idx] = CiudadanosExport::COLUMN_WIDTHS_MAP[$col] ?? 20;
+            if (in_array($col, CiudadanosExport::NUMERIC_COLUMNS, true)) {
+                $numericColumns[] = $idx;
+            }
+        }
 
-        return $this->downloadStreamedFile(CiudadanosExport::HEADINGS, $rows, $fileName, $format, [
+        $rows = $this->streamCiudadanosRows($filters, $selectedColumns);
+
+        return $this->downloadStreamedFile($headers, $rows, $fileName, $format, [
             'headerColor' => '1A4A7A',
             'sheetTitle' => 'Directorio Ciudadanos',
-            'numericColumns' => [0, 6, 14, 21],
-            'columnWidths' => CiudadanosExport::COLUMN_WIDTHS,
+            'numericColumns' => $numericColumns,
+            'columnWidths' => $columnWidths,
         ]);
     }
 
@@ -438,7 +454,7 @@ class ExportService
         return $out;
     }
 
-    private function streamCiudadanosRows(array $filters): \Generator
+    private function streamCiudadanosRows(array $filters, array $selectedColumns = CiudadanosExport::DEFAULT_COLUMNS): \Generator
     {
         $citizenCols = Citizen::getTableColumns();
         $citizenPkCol = empty($citizenCols) || in_array('id', $citizenCols, true) ? 'id' : 'id_form_pvd';
@@ -529,32 +545,37 @@ class ExportService
 
         foreach ($query->cursor() as $r) {
             $tipoKey = $r->id_tipo ?? ($hasCitizenLegacyTipoId ? ($r->tipo_id ?? null) : null);
+            $out = [];
+            foreach ($selectedColumns as $col) {
+                $out[] = match ($col) {
+                    'id' => $r->id_form_pvd ?? $r->c_pk,
+                    'tipo_doc' => $this->lookupMap($docTypeMap, $tipoKey, 'CC'),
+                    'documento' => ($r->documento ?? '') !== '' ? $r->documento : (string) ($r->c_pk ?? ''),
+                    'nombres' => $r->nombres ?? '',
+                    'apellidos' => $r->apellidos ?? '',
+                    'fecha_nac' => ! empty($r->fecha_nac) ? substr((string) $r->fecha_nac, 0, 10) : '',
+                    'edad' => $r->edad ?? null,
+                    'genero' => $r->genero ?? '',
+                    'correo' => $r->correo ?? '',
+                    'telefono' => $r->telefono ?? '',
+                    'direccion' => $r->direccion ?? '',
+                    'barrio' => $r->barrio ?? '',
+                    'zona' => $r->zona ?? '',
+                    'up' => $r->up ?? '',
+                    'estrato' => $r->estrato ?? null,
+                    'nivel_educativo' => $r->nivel_educativo ?? '',
+                    'ocupacion' => $r->ocupacion ?? '',
+                    'grupo_etnico' => $r->grupo_etnico ?? '',
+                    'g_poblacional' => $r->g_poblacional ?? '',
+                    't_aseguramiento' => $r->t_aseguramiento ?? '',
+                    'punto' => $this->lookupMap($pointMap, $r->id_punto ?? null, ''),
+                    'visitas_count' => (int) ($r->visitas_count ?? 0),
+                    'created_at' => ! empty($r->created_at) ? substr((string) $r->created_at, 0, 19) : '',
+                    default => '',
+                };
+            }
 
-            yield [
-                $r->id_form_pvd ?? $r->c_pk,
-                $this->lookupMap($docTypeMap, $tipoKey, 'CC'),
-                ($r->documento ?? '') !== '' ? $r->documento : (string) ($r->c_pk ?? ''),
-                $r->nombres ?? '',
-                $r->apellidos ?? '',
-                ! empty($r->fecha_nac) ? substr((string) $r->fecha_nac, 0, 10) : '',
-                $r->edad ?? null,
-                $r->genero ?? '',
-                $r->correo ?? '',
-                $r->telefono ?? '',
-                $r->direccion ?? '',
-                $r->barrio ?? '',
-                $r->zona ?? '',
-                $r->up ?? '',
-                $r->estrato ?? null,
-                $r->nivel_educativo ?? '',
-                $r->ocupacion ?? '',
-                $r->grupo_etnico ?? '',
-                $r->g_poblacional ?? '',
-                $r->t_aseguramiento ?? '',
-                $this->lookupMap($pointMap, $r->id_punto ?? null, ''),
-                (int) ($r->visitas_count ?? 0),
-                ! empty($r->created_at) ? substr((string) $r->created_at, 0, 19) : '',
-            ];
+            yield $out;
         }
     }
 

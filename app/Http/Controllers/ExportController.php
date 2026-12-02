@@ -69,7 +69,7 @@ class ExportController extends Controller
 
         return match ($tipoReporte) {
             'asistencia', 'listado_asistencia', 'gtic_f_16' => $this->listadoAsistencia($request),
-            'ciudadanos' => $this->exportService->exportCiudadanos($filtros, $formato),
+            'ciudadanos' => $this->exportService->exportCiudadanos($filtros, $columnas, $formato),
             'prestamos' => $this->exportService->exportPrestamos($filtros, $formato),
             'impresiones' => $this->exportService->exportImpresiones($filtros, $formato),
             default => $this->exportService->exportVisitas($filtros, $columnas, $formato),
