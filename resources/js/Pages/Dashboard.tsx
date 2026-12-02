@@ -580,7 +580,9 @@ export default function Dashboard({
                                 {kpis.visitas_periodo.toLocaleString()}
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 line-clamp-2 min-h-[32px]">
-                                Atenciones y servicios ciudadanos registrados
+                                {(kpis as any).visitas_individuales !== undefined
+                                    ? `${((kpis as any).visitas_individuales || 0).toLocaleString()} visitas indiv. + ${(kpis.asistentes_salas || 0).toLocaleString()} asist. en salas`
+                                    : 'Atenciones y servicios ciudadanos registrados'}
                             </p>
                         </div>
 
@@ -1693,7 +1695,9 @@ export default function Dashboard({
                                                     <span className="font-semibold text-slate-700 truncate">{c.nombre}</span>
                                                 </div>
                                                 <span className="font-black text-slate-900 shrink-0 ml-2">
-                                                    {c.total_visitas.toLocaleString()} ({c.porcentaje}%)
+                                                    {c.id_categoria === 67
+                                                        ? `${c.total_visitas.toLocaleString()} asist. (${stats.dependencia_salas?.total_eventos ?? kpis.prestamos_salas ?? 0} préstamos · ${c.porcentaje}%)`
+                                                        : `${c.total_visitas.toLocaleString()} (${c.porcentaje}%)`}
                                                 </span>
                                             </div>
                                         ))}

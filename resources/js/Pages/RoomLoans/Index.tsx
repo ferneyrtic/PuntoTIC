@@ -611,6 +611,18 @@ export default function RoomLoansIndex({
         return map;
     }, [calendarLoans, loans.data]);
 
+    const currentMonthLoansCount = useMemo(() => {
+        const allLoans = calendarLoans.length > 0 ? calendarLoans : loans.data || [];
+        return allLoans.filter((loan) => {
+            const rawDate = loan.fecha_prestamo
+                ? String(loan.fecha_prestamo).substring(0, 7)
+                : loan.created_at
+                ? String(loan.created_at).substring(0, 7)
+                : '';
+            return rawDate === currentMonthStr;
+        }).length;
+    }, [calendarLoans, loans.data, currentMonthStr]);
+
     // Días de la cuadrícula del calendario
     const calendarGridDays = useMemo(() => {
         const totalDaysInMonth = new Date(yearNum, monthNum, 0).getDate();
@@ -688,7 +700,10 @@ export default function RoomLoansIndex({
                     <div>
                         <h1 className="text-xl font-black text-slate-900 tracking-tight">Préstamo de Salas y Espacios</h1>
                         <p className="text-xs text-slate-500 font-medium">
-                            {loans.total} préstamos registrados · Gestión de infraestructura comunitaria
+                            {viewMode === 'calendario'
+                                ? `${currentMonthLoansCount} préstamos en ${monthTitle} (${loans.total} histórico)`
+                                : `${loans.total} préstamos registrados`}{' '}
+                            · Gestión de infraestructura comunitaria
                         </p>
                     </div>
 
@@ -905,9 +920,14 @@ export default function RoomLoansIndex({
                                 <CalendarDays className="w-5 h-5" />
                             </div>
                             <div>
-                                <h2 className="text-base sm:text-lg font-black text-slate-900 capitalize tracking-tight">
-                                    {monthTitle}
-                                </h2>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h2 className="text-base sm:text-lg font-black text-slate-900 capitalize tracking-tight">
+                                        {monthTitle}
+                                    </h2>
+                                    <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                        {currentMonthLoansCount} {currentMonthLoansCount === 1 ? 'préstamo' : 'préstamos'} en el mes
+                                    </span>
+                                </div>
                                 <p className="text-xs text-slate-400 font-medium">
                                     Haz clic en cualquier evento para ver el aforo o en (+) para agendar
                                 </p>
@@ -953,7 +973,7 @@ export default function RoomLoansIndex({
                     <div className="grid grid-cols-7 divide-x divide-y divide-slate-100">
                         {calendarGridDays.map((item, idx) => {
                             const isToday = item.dateStr === todayDateStr;
-                            const dayEvents = eventsByDate[item.dateStr] || [];
+                            const dayEvents = item.isCurrentMonth ? eventsByDate[item.dateStr] || [] : [];
 
                             return (
                                 <div

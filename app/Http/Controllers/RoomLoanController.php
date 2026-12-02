@@ -94,8 +94,8 @@ class RoomLoanController extends Controller
             $selectedMonth = now()->format('Y-m');
         }
 
-        $monthStart = $monthCarbon->copy()->startOfMonth()->subDays(7)->toDateString();
-        $monthEnd = $monthCarbon->copy()->endOfMonth()->addDays(7)->toDateString();
+        $monthStart = $monthCarbon->copy()->startOfMonth()->toDateString();
+        $monthEnd = $monthCarbon->copy()->endOfMonth()->toDateString();
 
         $calendarLoans = RoomLoan::with(['ciudadano', 'punto', 'gestor', 'participantes.ciudadano'])
             ->dateBetween($monthStart, $monthEnd)

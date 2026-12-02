@@ -273,7 +273,9 @@ export default function ReporteGraficoModal({ isOpen, onClose, stats, user }: Pr
                                     {(kpis?.visitas_periodo || 0).toLocaleString('es-CO')}
                                 </p>
                                 <p className="text-[9.5px] text-emerald-700 font-medium mt-0.5">
-                                    Usos y servicios prestados
+                                    {kpis?.visitas_individuales !== undefined
+                                        ? `${kpis.visitas_individuales} indiv. + ${kpis?.asistentes_salas || 0} en salas`
+                                        : 'Usos y servicios prestados'}
                                 </p>
                             </div>
 
