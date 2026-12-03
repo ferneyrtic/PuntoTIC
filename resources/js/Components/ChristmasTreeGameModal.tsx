@@ -63,7 +63,7 @@ export const ORNAMENT_TYPES = [
 ];
 
 /**
- * Helper para resolver URLs relativas al entorno (soporta tanto subdirectorio /test/ como raíz)
+ * Helper para resolver URLs de rutas nombradas en Laravel/Ziggy con fallback directo
  */
 const getNavidadUrl = (routeName: string, params?: any, fallbackPath?: string) => {
     try {
@@ -73,8 +73,7 @@ const getNavidadUrl = (routeName: string, params?: any, fallbackPath?: string) =
     } catch {
         // Fallback
     }
-    const prefix = typeof window !== 'undefined' && window.location.pathname.startsWith('/test') ? '/test' : '';
-    return `${prefix}${fallbackPath || ''}`;
+    return fallbackPath || '';
 };
 
 /**

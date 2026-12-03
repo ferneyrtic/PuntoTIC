@@ -63,9 +63,8 @@ export function registerPwaServiceWorker(): void {
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            const swPath = window.location.pathname.startsWith('/test') ? '/test/sw.js' : '/sw.js';
             navigator.serviceWorker
-                .register(swPath)
+                .register('/sw.js')
                 .then((registration) => {
                     // Forzar comprobación de versión fresca en el servidor
                     registration.update();
