@@ -82,6 +82,15 @@ npm run build
 
 ---
 
+## Despliegue Continuo (CI/CD)
+
+El repositorio cuenta con pipelines automatizados en `.github/workflows/`:
+
+* **CI (`ci.yml`):** En cada Pull Request o rama secundaria valida higiene (sin `.env`, llaves ni volcados `.sql`), sintaxis PHP 8.4, compilación TypeScript + Vite y suite PHPUnit (`50` pruebas).
+* **CD (`deploy.yml`):** Cada integración aprobada en `main` compila el frontend (`public/build`), ejecuta las pruebas, sincroniza código y assets compilados al servidor de producción (`https://registrospvd.acacias.gov.co/`), refresca cachés de Laravel y verifica respuesta `HTTP 200`.
+
+---
+
 ## Flujo de Contribución y Ramas (`Alcaldia-Acacias`)
 
 Este repositorio sigue las políticas de desarrollo de la Oficina TIC de la Alcaldía de Acacías:
