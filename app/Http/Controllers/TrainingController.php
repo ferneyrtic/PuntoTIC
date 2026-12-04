@@ -209,10 +209,10 @@ class TrainingController extends Controller
     {
         $validated = $request->validate([
             'id_capacitacion' => 'required|exists:capacitaciones,id_capacitacion',
-            'documento' => 'required|string|max:50',
+            'documento' => ['required', 'string', 'max:25', 'regex:/^(?=.*\d)[A-Za-z0-9.\-\s]{5,25}$/'],
             'nombres' => 'required|string|max:100',
             'apellidos' => 'required|string|max:100',
-            'telefono' => 'required|string|max:50',
+            'telefono' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'correo' => 'nullable|email|max:150',
         ]);
 

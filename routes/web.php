@@ -15,6 +15,7 @@ use App\Http\Controllers\RoomLoanParticipantController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\VisitController;
+use App\Http\Middleware\EnsureStaffUser;
 use App\Models\Citizen;
 use App\Models\Point;
 use App\Models\RoomLoan;
@@ -32,51 +33,54 @@ Route::post('/capacitaciones/inscribirse', [TrainingController::class, 'inscribi
 
 // Rutas autenticadas del sistema PVD
 Route::middleware(['auth'])->group(function () {
-    // Dashboard General con métricas e IA
+    // Dashboard General con métricas
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Gestión de Ciudadanos (Directorio, Búsqueda, Creación y Edición)
-    Route::model('ciudadano', Citizen::class);
-    Route::resource('ciudadanos', CitizenController::class)->except(['destroy']);
-    Route::post('ciudadanos/{ciudadano}', [CitizenController::class, 'update'])->name('ciudadanos.update.post');
-    Route::post('/api/ciudadanos/verificar', [CitizenController::class, 'verify'])
-        ->middleware('throttle:60,1')
-        ->name('ciudadanos.verify');
-    Route::get('/api/ciudadanos/buscar-estudiantes', [CitizenController::class, 'searchStudents'])
-        ->middleware('throttle:60,1')
-        ->name('ciudadanos.buscar-estudiantes');
+    // Módulos operativos exclusivos para personal TIC / Gestores / Coordinadores (bloquea Ciudadanos)
+    Route::middleware([EnsureStaffUser::class])->group(function () {
+        // Gestión de Ciudadanos (Directorio, Búsqueda, Creación y Edición)
+        Route::model('ciudadano', Citizen::class);
+        Route::resource('ciudadanos', CitizenController::class)->except(['destroy']);
+        Route::post('ciudadanos/{ciudadano}', [CitizenController::class, 'update'])->name('ciudadanos.update.post');
+        Route::post('/api/ciudadanos/verificar', [CitizenController::class, 'verify'])
+            ->middleware('throttle:60,1')
+            ->name('ciudadanos.verify');
+        Route::get('/api/ciudadanos/buscar-estudiantes', [CitizenController::class, 'searchStudents'])
+            ->middleware('throttle:60,1')
+            ->name('ciudadanos.buscar-estudiantes');
 
-    // Registro y Listado de Visitas
-    Route::resource('visitas', VisitController::class)->only(['index', 'create', 'store']);
-    Route::post('/api/visitas/clasificar-nlp', [VisitController::class, 'classifyNlp'])
-        ->middleware('throttle:30,1')
-        ->name('visitas.classify-nlp');
+        // Registro y Listado de Visitas
+        Route::resource('visitas', VisitController::class)->only(['index', 'create', 'store']);
+        Route::post('/api/visitas/clasificar-nlp', [VisitController::class, 'classifyNlp'])
+            ->middleware('throttle:30,1')
+            ->name('visitas.classify-nlp');
 
-    // Préstamos de Salas
-    Route::model('prestamo', RoomLoan::class);
-    Route::resource('prestamos', RoomLoanController::class)->only(['index', 'store', 'update']);
-    Route::post('prestamos/{prestamo}', [RoomLoanController::class, 'update'])->name('prestamos.update.post');
-    Route::get('prestamos/{prestamo}/participantes', [RoomLoanParticipantController::class, 'index'])->name('prestamos.participantes.index');
-    Route::post('prestamos/{prestamo}/participantes', [RoomLoanParticipantController::class, 'store'])->name('prestamos.participantes.store');
-    Route::delete('prestamos/{prestamo}/participantes/{participante}', [RoomLoanParticipantController::class, 'destroy'])->name('prestamos.participantes.destroy');
-    Route::post('prestamos/{prestamo}/participantes/{participante}/delete', [RoomLoanParticipantController::class, 'destroy'])->name('prestamos.participantes.destroy.post');
+        // Préstamos de Salas
+        Route::model('prestamo', RoomLoan::class);
+        Route::resource('prestamos', RoomLoanController::class)->only(['index', 'store', 'update']);
+        Route::post('prestamos/{prestamo}', [RoomLoanController::class, 'update'])->name('prestamos.update.post');
+        Route::get('prestamos/{prestamo}/participantes', [RoomLoanParticipantController::class, 'index'])->name('prestamos.participantes.index');
+        Route::post('prestamos/{prestamo}/participantes', [RoomLoanParticipantController::class, 'store'])->name('prestamos.participantes.store');
+        Route::delete('prestamos/{prestamo}/participantes/{participante}', [RoomLoanParticipantController::class, 'destroy'])->name('prestamos.participantes.destroy');
+        Route::post('prestamos/{prestamo}/participantes/{participante}/delete', [RoomLoanParticipantController::class, 'destroy'])->name('prestamos.participantes.destroy.post');
 
-    // Registro de Impresiones
-    Route::resource('impresiones', PrintRecordController::class)->only(['index', 'store']);
+        // Registro de Impresiones
+        Route::resource('impresiones', PrintRecordController::class)->only(['index', 'store']);
 
-    // Exportaciones Avanzadas (Protegidas con rate limiting contra DoS)
-    Route::get('/exportar', [ExportController::class, 'index'])->name('exportar.index');
-    Route::get('/exportar/descargar', [ExportController::class, 'download'])
-        ->middleware('throttle:20,1')
-        ->name('exportar.download');
-    Route::get('/exportar/listado-asistencia', [ExportController::class, 'listadoAsistencia'])
-        ->middleware('throttle:20,1')
-        ->name('exportar.listado-asistencia');
+        // Exportaciones Avanzadas (Protegidas con rate limiting contra DoS)
+        Route::get('/exportar', [ExportController::class, 'index'])->name('exportar.index');
+        Route::get('/exportar/descargar', [ExportController::class, 'download'])
+            ->middleware('throttle:20,1')
+            ->name('exportar.download');
+        Route::get('/exportar/listado-asistencia', [ExportController::class, 'listadoAsistencia'])
+            ->middleware('throttle:20,1')
+            ->name('exportar.listado-asistencia');
 
-    // Juego Navideño: Decoración de Árboles para Gestores
-    Route::get('/api/navidad/arboles', [ChristmasTreeController::class, 'index'])->name('navidad.arboles.index');
-    Route::post('/api/navidad/arbol', [ChristmasTreeController::class, 'store'])->name('navidad.arboles.store');
-    Route::post('/api/navidad/arbol/{id}/reaccionar', [ChristmasTreeController::class, 'reaccionar'])->name('navidad.arboles.reaccionar');
+        // Juego Navideño: Decoración de Árboles para Gestores
+        Route::get('/api/navidad/arboles', [ChristmasTreeController::class, 'index'])->name('navidad.arboles.index');
+        Route::post('/api/navidad/arbol', [ChristmasTreeController::class, 'store'])->name('navidad.arboles.store');
+        Route::post('/api/navidad/arbol/{id}/reaccionar', [ChristmasTreeController::class, 'reaccionar'])->name('navidad.arboles.reaccionar');
+    });
 
     // Gestión de Categorías y Subcategorías (Exclusivo para Coordinación General y Administración)
     Route::middleware(['role:Administrador|Super Administrador|Super Admin|Coordinador General|Coordinador PVD|Coordinador Aula Digital|Coordinador'])->group(function () {

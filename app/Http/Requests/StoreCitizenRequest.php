@@ -29,15 +29,15 @@ class StoreCitizenRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'documento' => ['required', 'string', 'max:50', 'unique:form_pvd,documento'],
+            'documento' => ['required', 'string', 'max:50', 'regex:/^(?=.*\d)[A-Za-z0-9\-]{4,25}$/', 'unique:form_pvd,documento'],
             'id_tipo' => ['required', 'exists:tipo_id,id_tipo'],
             'nombres' => ['required', 'string', 'max:100'],
             'apellidos' => ['required', 'string', 'max:100'],
-            'fecha_nac' => ['nullable', 'date'],
+            'fecha_nac' => ['nullable', 'date', 'after_or_equal:1900-01-01', 'before_or_equal:today'],
             'edad' => ['nullable', 'integer', 'min:0', 'max:130'],
             'genero' => ['nullable', 'string', 'max:30'],
             'correo' => ['nullable', 'email', 'max:150'],
-            'telefono' => ['nullable', 'string', 'max:50'],
+            'telefono' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'direccion' => ['nullable', 'string', 'max:255'],
             'barrio' => ['nullable', 'string', 'max:120'],
             'zona' => ['required', 'in:Urbana,Rural'],

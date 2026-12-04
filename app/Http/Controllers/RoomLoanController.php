@@ -237,6 +237,13 @@ class RoomLoanController extends Controller
     public function update(Request $request, RoomLoan $prestamo): RedirectResponse
     {
         $loan = $prestamo;
+        $user = Auth::user();
+        $isGlobal = $user ? $user->tieneAlcanceGlobal() : false;
+        $loanPunto = (int) ($loan->id_punto ?? $loan->id_puntos ?? 0);
+
+        if (! $isGlobal && $user && $user->id_punto && $loanPunto !== (int) $user->id_punto) {
+            abort(403, 'No tienes permisos para modificar préstamos de otra sede.');
+        }
 
         $validated = $request->validate([
             'estado' => ['required', 'in:Pendiente,Reservado,En curso,Completado,Cancelado'],

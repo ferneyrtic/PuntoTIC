@@ -12,11 +12,26 @@ use Illuminate\Http\Request;
 
 class RoomLoanParticipantController extends Controller
 {
+    protected function authorizeLoanAccess(RoomLoan $prestamo): void
+    {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if (! $user) {
+            abort(403);
+        }
+        $isGlobal = $user->tieneAlcanceGlobal();
+        $loanPunto = (int) ($prestamo->id_punto ?? $prestamo->id_puntos ?? 0);
+
+        if (! $isGlobal && $user->id_punto && $loanPunto !== (int) $user->id_punto) {
+            abort(403, 'No tienes permisos para gestionar participantes de otra sede.');
+        }
+    }
+
     /**
      * Listar participantes de un préstamo.
      */
     public function index(RoomLoan $prestamo): JsonResponse
     {
+        $this->authorizeLoanAccess($prestamo);
         $participantes = $prestamo
             ->participantes()
             ->with('ciudadano:id_form_pvd,nombres,apellidos,documento')
@@ -38,6 +53,7 @@ class RoomLoanParticipantController extends Controller
      */
     public function store(Request $request, RoomLoan $prestamo): JsonResponse
     {
+        $this->authorizeLoanAccess($prestamo);
         $data = $request->validate([
             'id_form_pvd'     => ['nullable', 'exists:form_pvd,id_form_pvd'],
             'nombre_libre'    => ['nullable', 'string', 'max:150'],
@@ -134,6 +150,7 @@ class RoomLoanParticipantController extends Controller
      */
     public function destroy(RoomLoan $prestamo, RoomLoanParticipant $participante): JsonResponse
     {
+        $this->authorizeLoanAccess($prestamo);
         // Verificar que el participante pertenece al préstamo
         $prestamoId = $prestamo->id_prestamo ?? $prestamo->getKey();
         if ($participante->id_prestamo != $prestamoId) {

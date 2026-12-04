@@ -53,16 +53,16 @@ class RegisteredUserController extends Controller
         $validated = $request->validate([
             // Identificación
             'id_tipo' => ['required'],
-            'documento' => ['required', 'string', 'max:50'],
+            'documento' => ['required', 'string', 'max:25', 'regex:/^(?=.*\d)[A-Za-z0-9.\-\s]{5,25}$/'],
             'nombres' => ['required', 'string', 'max:100'],
             'apellidos' => ['required', 'string', 'max:100'],
-            'fecha_nac' => ['nullable', 'date'],
+            'fecha_nac' => ['nullable', 'date', 'after_or_equal:1900-01-01', 'before_or_equal:today'],
             'edad' => ['nullable', 'integer', 'min:0', 'max:130'],
             'genero' => ['nullable', 'string', 'max:30'],
 
             // Contacto y Notificaciones
             'email' => ['required', 'string', 'email', 'max:150'],
-            'telefono' => ['required', 'string', 'max:50'],
+            'telefono' => ['required', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{7,20}$/'],
 
             // Credenciales
             'password' => ['required', 'confirmed', Rules\Password::defaults()],

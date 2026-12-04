@@ -29,7 +29,7 @@ class StoreVisitRequest extends FormRequest
     {
         return [
             'id_form_pvd' => ['nullable', 'exists:form_pvd,id_form_pvd'],
-            'documento' => ['nullable', 'string', 'max:50'],
+            'documento' => ['nullable', 'string', 'max:50', 'regex:/^(?=.*\d)[A-Za-z0-9\-]{4,25}$/'],
             'nombres' => ['nullable', 'string', 'max:150'],
             'apellidos' => ['nullable', 'string', 'max:150'],
             'nombre_completo' => ['nullable', 'string', 'max:255'],
@@ -42,9 +42,9 @@ class StoreVisitRequest extends FormRequest
             'duracion_minutos' => ['nullable', 'integer', 'min:1', 'max:480'],
             'campos_dinamicos' => ['nullable', 'array'],
             // Caracterización demográfica de ciudadano nuevo
-            'telefono' => ['nullable', 'string', 'max:50'],
+            'telefono' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'correo' => ['nullable', 'email', 'max:150'],
-            'fecha_nac' => ['nullable', 'date'],
+            'fecha_nac' => ['nullable', 'date', 'after_or_equal:1900-01-01', 'before_or_equal:today'],
             'id_tipo' => ['nullable', 'integer'],
             'genero' => ['nullable', 'string', 'max:30'],
             'barrio' => ['nullable', 'string', 'max:100'],
