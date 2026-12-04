@@ -1,0 +1,53 @@
+name: CI - Validacion de Codigo, Pruebas y Seguridad
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+  push:
+    branches-ignore: [ main ]
+  workflow_dispatch:
+
+jobs:
+  lint-test-and-hygiene:
+    name: Validacion PHP, PHPUnit, Build Vite y Seguridad
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar ausencia de archivos sensibles
+        run: |
+          if find . -maxdepth 4 \( -name '*.pem' -o -name '*.key' -o -name '.env' -o -name '*.sql' -o -name '*.sql.gz' \) | grep -q .; then
+            echo "ERROR: Se detectaron archivos sensibles o volcados SQL en el repositorio."
+            exit 1
+          fi
+          echo "Verificacion de higiene completada sin hallazgos."
+
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, xml, sqlite3, pdo_sqlite, zip, gd
+          coverage: none
+
+      - name: Validar sintaxis PHP
+        run: |
+          find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Instalar dependencias Composer y ejecutar PHPUnit
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Validar TypeScript y Build de Produccion (Vite)
+        run: |
+          npm ci
+          npm run build

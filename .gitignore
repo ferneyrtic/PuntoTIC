@@ -7,6 +7,10 @@
 .phpunit.result.cache
 /.codex
 /.cursor/
+/.gemini/
+/.agent/
+/.ai/
+/.antigravity/
 /.idea
 /.nova
 /.phpunit.cache
@@ -21,6 +25,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+AGENTS.md
+CLAUDE.md
+GEMINI.md
 _ide_helper.php
 Homestead.json
 Homestead.yaml

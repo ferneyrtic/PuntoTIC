@@ -212,7 +212,7 @@ class DashboardController extends Controller
             $pointId = (int) $user->id_punto;
             $zona = null;
         } else {
-            // Usuario con alcance global (David Mesa, Admin TIC, Coordinador General, Gestor Global)
+            // Usuario con alcance global (Administrador TIC, Coordinador General, Gestor Global)
             if ($rawPoint === 'all' || $rawPoint === 'null') {
                 $pointId = null;
                 $zona = null;

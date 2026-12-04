@@ -2040,7 +2040,7 @@ export default function RoomLoansIndex({
                                         <div className="space-y-1">
                                             <input
                                                 type="text"
-                                                placeholder="Nombre completo de la persona o entidad (ej: Martha Viviana Medina / SENA / Personería)"
+                                                placeholder="Nombre completo de la persona o entidad (ej: SENA / Junta de Acción Comunal / Personería)"
                                                 value={data.nombre_responsable_texto}
                                                 onChange={(e) => setData('nombre_responsable_texto', e.target.value)}
                                                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium outline-none focus:border-alcaldia-green bg-white shadow-2xs"

@@ -18,15 +18,70 @@ class RoomLoan extends Model
 
     public static function getTableColumns(): array
     {
-        if (static::$columnsCache !== null) {
+        if (! empty(static::$columnsCache)) {
             return static::$columnsCache;
         }
 
         try {
-            return static::$columnsCache = Schema::getColumnListing('prestamo_sala');
+            $cols = Schema::getColumnListing('prestamo_sala');
+
+            return ! empty($cols) ? (static::$columnsCache = $cols) : [];
         } catch (\Throwable $e) {
             return [];
         }
+    }
+
+    /**
+     * Expresión SQL segura para la llave primaria efectiva de `prestamo_sala`.
+     */
+    public static function primaryKeySql(string $alias = 'prestamo_sala'): string
+    {
+        $cols = static::getTableColumns();
+        $hasIdPrestamo = in_array('id_prestamo', $cols, true);
+        $hasId = in_array('id', $cols, true);
+
+        if ($hasIdPrestamo && $hasId) {
+            return "COALESCE({$alias}.id_prestamo, {$alias}.id)";
+        }
+
+        return $hasIdPrestamo ? "{$alias}.id_prestamo" : "{$alias}.id";
+    }
+
+    /**
+     * Expresión SQL segura para la columna efectiva de sede (`id_punto` / `id_puntos`).
+     */
+    public static function pointColumnSql(string $alias = 'prestamo_sala'): string
+    {
+        $cols = static::getTableColumns();
+        $hasPunto = in_array('id_punto', $cols, true);
+        $hasPuntos = in_array('id_puntos', $cols, true);
+
+        if ($hasPunto && $hasPuntos) {
+            return "COALESCE({$alias}.id_punto, {$alias}.id_puntos)";
+        }
+
+        return $hasPunto ? "{$alias}.id_punto" : "{$alias}.id_puntos";
+    }
+
+    /**
+     * Aplica filtro de sedes considerando columnas disponibles en el esquema actual.
+     */
+    public static function applyPointScope($query, array $pointIds, string $alias = 'prestamo_sala'): void
+    {
+        $cols = static::getTableColumns();
+        $hasPunto = in_array('id_punto', $cols, true);
+        $hasPuntos = in_array('id_puntos', $cols, true);
+
+        $query->where(function ($sub) use ($pointIds, $alias, $hasPunto, $hasPuntos) {
+            if ($hasPunto && $hasPuntos) {
+                $sub->whereIn("{$alias}.id_punto", $pointIds)
+                    ->orWhereIn("{$alias}.id_puntos", $pointIds);
+            } elseif ($hasPuntos) {
+                $sub->whereIn("{$alias}.id_puntos", $pointIds);
+            } else {
+                $sub->whereIn("{$alias}.id_punto", $pointIds);
+            }
+        });
     }
 
     public function getKeyName()
@@ -161,7 +216,7 @@ class RoomLoan extends Model
 
     public function participantes(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
-        return $this->hasMany(RoomLoanParticipant::class, 'id_prestamo', 'id');
+        return $this->hasMany(RoomLoanParticipant::class, 'id_prestamo', $this->getKeyName());
     }
 
     public function scopeDateBetween(Builder $query, ?string $from, ?string $to): Builder

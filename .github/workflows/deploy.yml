@@ -1,0 +1,100 @@
+name: CI/CD Produccion - PuntoTIC Acacias
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  validate-and-build:
+    name: 1. Validacion PHP, Tests y Build Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar ausencia de archivos sensibles
+        run: |
+          if find . -maxdepth 4 \( -name '*.pem' -o -name '*.key' -o -name '.env' -o -name '*.sql' -o -name '*.sql.gz' \) | grep -q .; then
+            echo "ERROR: Se detectaron archivos sensibles o volcados SQL en el repositorio."
+            exit 1
+          fi
+          echo "Verificacion de higiene completada sin hallazgos."
+
+      - name: Configurar PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, xml, sqlite3, pdo_sqlite, zip, gd
+          coverage: none
+
+      - name: Validar sintaxis en PHP
+        run: |
+          echo "Verificando sintaxis PHP..."
+          find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Instalar dependencias Composer y ejecutar suite QA (PHPUnit)
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Compilar assets de produccion (TypeScript + Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publicar artefacto public/build
+        uses: actions/upload-artifact@v4
+        with:
+          name: puntotic-frontend-build
+          path: public/build/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: 2. Despliegue Automatizado a Produccion
+    needs: validate-and-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar artefacto compilado public/build
+        uses: actions/download-artifact@v4
+        with:
+          name: puntotic-frontend-build
+          path: public/build/
+
+      - name: Configurar Agente SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Sincronizar codigo, assets y refrescar produccion
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          # 1. Sincronizar repositorio remoto en el servidor
+          ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} \
+            "cd /home/registrospvd/repositorios/pvd-prod && git config core.fileMode false && git fetch origin main && git reset --hard origin/main"
+
+          # 2. Subir assets compilados de Vite/React (public/build)
+          rsync -rz --delete --no-perms --no-owner --no-group \
+            -e "ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no" \
+            public/build/ \
+            ${SSH_USER}@${SSH_HOST}:/home/registrospvd/repositorios/pvd-prod/public/build/
+
+          # 3. Ejecutar script institucional de permisos, cache y health-check HTTP
+          ssh -p ${SSH_PORT} -o StrictHostKeyChecking=no ${SSH_USER}@${SSH_HOST} \
+            "bash /home/registrospvd/deploy.sh"
+
+      - name: Notificar Exito
+        if: success()
+        run: echo "Despliegue a Produccion (registrospvd.acacias.gov.co) finalizado con exito."

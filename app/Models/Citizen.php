@@ -272,14 +272,11 @@ class Citizen extends Model
             ->pluck('id_form_pvd');
 
         $dateLoanCol = DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))');
+        $loanPkSql = RoomLoan::primaryKeySql('ps');
         $loanIds = DB::table('prestamo_sala_participantes as psp')
-            ->join('prestamo_sala as ps', DB::raw('COALESCE(ps.id_prestamo, ps.id)'), '=', 'psp.id_prestamo')
+            ->join('prestamo_sala as ps', DB::raw($loanPkSql), '=', 'psp.id_prestamo')
             ->whereNotIn('ps.estado', ['Pendiente', 'Cancelado', 'Rechazado'])
-            ->when($pointIds, function ($q) use ($pointIds) {
-                $q->where(function ($sub) use ($pointIds) {
-                    $sub->whereIn('ps.id_punto', $pointIds)->orWhereIn('ps.id_puntos', $pointIds);
-                });
-            })
+            ->when($pointIds, fn ($q) => RoomLoan::applyPointScope($q, $pointIds, 'ps'))
             ->when($fromDate, fn ($q) => $q->where($dateLoanCol, '>=', $fromDate))
             ->when($toDate, fn ($q) => $q->where($dateLoanCol, '<=', $toDate))
             ->whereNotNull('psp.id_form_pvd')

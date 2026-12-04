@@ -1,76 +1,91 @@
 # PuntoTIC · Red Municipal de Puntos Vive Digital y Aulas Digitales
-### Alcaldía Municipal de Acacías · Meta, Colombia
 
-Plataforma institucional para la gestión operativa, registro de atenciones, control de acceso comunitario y analítica de uso de las salas de tecnología y conectividad pública en el municipio de Acacías.
+**Alcaldía Municipal de Acacías — Secretaría de las TIC (Meta, Colombia)**
 
----
-
-## 📌 Documentación Completa de Cambios y Modernización
-
-Para consultar el registro técnico detallado de todas las mejoras, la arquitectura PWA offline, el rediseño visual y las optimizaciones de experiencia de usuario (UX/UI), consulta el documento:
-
-👉 **[DOCUMENTACION_CAMBIOS_PLATAFORMA_PVD.md](./DOCUMENTACION_CAMBIOS_PLATAFORMA_PVD.md)**
+Plataforma institucional (**SIVID / PuntoTIC**) para la gestión operativa, registro de atenciones presenciales, directorio ciudadano, préstamo de salas, control de impresiones, capacitaciones, portal ciudadano, auditoría forense y analítica integral de los Puntos Vive Digital (PVD) y Aulas Digitales del municipio de Acacías.
 
 ---
 
-## 🚀 Capacidades y Módulos Principales
+## Documentación Técnica y Operativa
 
-* **Centro de Mando (Bento Grid):** Monitoreo en tiempo real de atenciones diarias, histogramas semanales, distribución porcentual entre sedes urbanas y rurales, y seguimiento de ciudadanos habituales.
-* **Registro de Visitas Dual:** Flujo especializado conmutable entre *Aula Digital* (formación de colegios y grados) y *Punto Vive Digital* (trámites ciudadanos y navegación libre).
-* **Directorio Ciudadano Inteligente:** Búsqueda instantánea por documento con autocompletado y perfil sociodemográfico.
-* **Préstamo de Salas y Auditorios:** Categorización comunitaria real (convenios SENA, colegios, ICBF, juntas de acción comunal, brigadas de salud y cineclub).
-* **Control de Impresiones:** Trazabilidad de copias e impresiones gratuitas de apoyo a la comunidad.
-* **Modo PWA Offline-First:** Resiliencia en campo mediante Service Workers y almacenamiento local en cola para operar en sedes rurales sin conexión y sincronizar automáticamente al recuperar red.
-* **Diseño Institucional Humano:** Interfaz moderna y accesible construida con Inertia.js, React, Tailwind CSS y vectoriales SVG de Lucide (sin emojis informales ni plantillas saturadas).
+El repositorio incluye el paquete completo de documentación institucional en [`docs/README_DOCUMENTACION.md`](./docs/README_DOCUMENTACION.md):
 
----
-
-## 🛠️ Stack Tecnológico
-
-* **Backend:** Laravel 11 / PHP 8.5
-* **Frontend:** Inertia.js + React 18 + TypeScript
-* **Estilos:** Tailwind CSS + animaciones y utilidades táctiles
-* **Visualización de Datos:** Recharts
-* **Iconografía:** Lucide React
-* **PWA:** Service Worker con estrategias de caché y sincronización local
+1. [Especificación de Requerimientos de Software (SRS)](./docs/01_especificaciones_requerimientos_srs.md)
+2. [Arquitectura y Diagramas de Diseño (SAD)](./docs/02_arquitectura_diagramas_diseno.md)
+3. [Modelo y Diccionario de Base de Datos (DER)](./docs/03_modelo_base_datos_diccionario.md)
+4. [Manual de Despliegue y Mantenimiento en VPS](./docs/04_manual_despliegue_vps_alcaldia.md)
+5. [Manual de Usuario para Funcionarios](./docs/05_manual_usuario_funcionarios.md)
+6. [Seguridad, Habeas Data y Auditoría Forense](./docs/06_seguridad_habeas_data_auditoria.md)
+7. [Certificación de Calidad y Pruebas (QA)](./docs/07_certificacion_calidad_qa.md)
 
 ---
 
-## 💻 Puesta en Marcha Local
+## Módulos Principales
+
+* **Panel Analítico (Dashboard & PDF):** KPIs de atenciones totales y ciudadanos únicos por sede/zona/período, desglose demográfico y exportación de informe gráfico en PDF.
+* **Registro de Visitas:** Flujo diferenciado para Puntos Vive Digital (trámites y conectividad) y Aulas Digitales (atención ágil escolar/rural).
+* **Directorio Ciudadano:** Búsqueda instantánea por documento o nombre, caracterización sociodemográfica y gestión de perfiles.
+* **Préstamo de Salas y Auditorios:** Agenda, participantes, estados de solicitud y registro rápido de asistentes.
+* **Control de Impresiones:** Trazabilidad de copias e impresiones gratuitas por ciudadano y sede.
+* **Capacitaciones y Cursos:** Inscripción ciudadana desde el portal público y seguimiento administrativo.
+* **Exportación Institucional:** Reportes personalizados en Excel (`.xlsx`), CSV y plantilla oficial `GTIC-F-16`.
+* **Resiliencia PWA Offline-First:** Service Worker y cola de sincronización local para operación en sedes rurales con conectividad intermitente.
+* **Auditoría y RBAC:** Control de acceso por roles/permisos (Spatie Permission) y bitácora inmutable de cambios.
+
+---
+
+## Stack Tecnológico
+
+* **Backend:** Laravel 13 (`^13.17`) · PHP `>= 8.3` (producción PHP `8.4`)
+* **Frontend:** Inertia.js 2 + React 18 + TypeScript
+* **Estilos:** Tailwind CSS 3 + Lucide React
+* **Visualización:** Recharts · jsPDF + html2canvas
+* **Exportaciones:** PhpSpreadsheet / Maatwebsite Excel
+
+---
+
+## Puesta en Marcha en Desarrollo
 
 ### Requisitos
-* PHP >= 8.2 con extensiones `pdo`, `sqlite` o `mysql`, `gd`, `intl`, `zip`
-* Composer >= 2.x
-* Node.js >= 18.x & NPM
+* PHP `>= 8.3` con extensiones `pdo`, `sqlite`/`mysql`, `gd`, `intl`, `zip`
+* Composer `>= 2.x`
+* Node.js `>= 20.x` y NPM
 
-### Instalación
+### Instalación local
 ```bash
-# 1. Clonar el repositorio
-git clone https://github.com/ferneyrtic/PuntoTIC.git
-cd PuntoTIC
-
-# 2. Instalar dependencias PHP
+# 1. Instalar dependencias PHP y JavaScript
 composer install
-
-# 3. Instalar dependencias JavaScript
 npm install
 
-# 4. Configurar variables de entorno
+# 2. Configurar variables de entorno
 cp .env.example .env
 php artisan key:generate
 
-# 5. Ejecutar migraciones y datos de prueba
+# 3. Configurar base de datos en .env (MySQL o SQLite) y ejecutar migraciones + seeders
+# Opcional: definir SEED_DEFAULT_PASSWORD en .env para los usuarios base de desarrollo
 php artisan migrate --seed
 
-# 6. Compilar activos de frontend
+# 4. Compilar frontend e iniciar entorno de desarrollo
 npm run build
-
-# 7. Iniciar servidores de desarrollo
 php artisan serve
 npm run dev
 ```
 
+### Pruebas y verificación
+```bash
+# Suite automatizada PHPUnit (usa SQLite :memory: según phpunit.xml)
+php artisan test
+
+# Verificación de tipos TypeScript y build de producción
+npm run build
+```
+
 ---
 
-## 🏛️ Créditos Institucionales
-Desarrollado para la **Alcaldía Municipal de Acacías** y la **Red de Puntos Vive Digital y Aulas Digitales** del Meta.
+## Flujo de Contribución y Ramas (`Alcaldia-Acacias`)
+
+Este repositorio sigue las políticas de desarrollo de la Oficina TIC de la Alcaldía de Acacías:
+
+* `main` es exclusivamente la rama de producción. **Está prohibido realizar `push` directo a `main`.**
+* Todo cambio debe realizarse en una rama alternativa documentada y enviarse mediante **Pull Request** para revisión y aprobación de los administradores (`@SantiagoV323` y `@alxBlues`).
+* Antes de enviar un PR, verificar que `php artisan test` y `npm run build` ejecuten sin errores y que no se incluyan archivos `.env`, credenciales ni artefactos temporales.

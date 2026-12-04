@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -138,15 +139,16 @@ class RolesAndPermissionsSeeder extends Seeder
         $ciudadanoRole->syncPermissions(['ver_portal_ciudadano', 'solicitar_prestamos']);
 
         // =====================================================================
-        // CUENTAS OFICIALES PARA PRUEBAS Y OPERACIÓN
+        // CUENTAS BASE PARA DESARROLLO Y PRUEBAS (contraseña vía .env)
         // =====================================================================
+        $defaultSeedPassword = env('SEED_DEFAULT_PASSWORD') ?: Str::random(24);
 
         // 0. Coordinador General Municipal
         $coordGeneral = User::updateOrCreate(
             ['email' => 'coordinador.general@acacias.gov.co'],
             [
                 'name' => 'Coordinador General TIC',
-                'password' => Hash::make('CoordGeneral2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => null,
                 'cargo' => 'Coordinador General PVD',
                 'activo' => true,
@@ -154,13 +156,13 @@ class RolesAndPermissionsSeeder extends Seeder
         );
         $coordGeneral->syncRoles(['Coordinador General', 'Coordinador']);
 
-        // 1. Administrador TIC (Preserva contraseña original de producción)
+        // 1. Administrador TIC (Preserva usuario existente si ya existe en DB)
         $admin = User::firstWhere('email', 'admin@acacias.gov.co');
         if (! $admin) {
             $admin = User::create([
                 'name' => 'Administrador TIC',
                 'email' => 'admin@acacias.gov.co',
-                'password' => Hash::make('Acacias2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => 1,
                 'cargo' => 'Líder TIC Municipal',
                 'activo' => true,
@@ -173,7 +175,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'coordinador.plus@acacias.gov.co'],
             [
                 'name' => 'Coordinador PVD PLUS',
-                'password' => Hash::make('PvdPlus2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => 1,
                 'cargo' => 'Coordinador PVD PLUS',
                 'activo' => true,
@@ -197,7 +199,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'gestor.global@acacias.gov.co'],
             [
                 'name' => 'Gestor Global PVD y Aulas',
-                'password' => Hash::make('GestorGlobal2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => null,
                 'cargo' => 'Gestor Operativo Global (Puntos y Aulas)',
                 'activo' => true,
@@ -210,7 +212,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'coordinador.dinamarca@acacias.gov.co'],
             [
                 'name' => 'Coordinador Aula Dinamarca',
-                'password' => Hash::make('Dinamarca2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => 3,
                 'cargo' => 'Coordinador Aula Digital Dinamarca',
                 'activo' => true,
@@ -223,7 +225,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'gestor.dinamarca@acacias.gov.co'],
             [
                 'name' => 'Gestor Aula Dinamarca',
-                'password' => Hash::make('GestorDinamarca2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => 3,
                 'cargo' => 'Gestor Sala Dinamarca',
                 'activo' => true,
@@ -236,7 +238,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'coordinador.chichimene@acacias.gov.co'],
             [
                 'name' => 'Coordinador Aula Chichimene',
-                'password' => Hash::make('Chichimene2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => 4,
                 'cargo' => 'Coordinador Aula Digital Chichimene',
                 'activo' => true,
@@ -249,7 +251,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['email' => 'gestor.chichimene@acacias.gov.co'],
             [
                 'name' => 'Gestor Aula Chichimene',
-                'password' => Hash::make('GestorChichimene2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => 4,
                 'cargo' => 'Gestor Sala Chichimene',
                 'activo' => true,
@@ -257,20 +259,7 @@ class RolesAndPermissionsSeeder extends Seeder
         );
         $gestorChichimene->syncRoles(['Gestor Aula Digital']);
 
-        // 10. Wilber Avila (Gestor Aula Digital Chichimene / CPS TIC)
-        $wilberAvila = User::updateOrCreate(
-            ['email' => 'wilberavila.cps.tic@gmail.com'],
-            [
-                'name' => 'Wilber Avila',
-                'password' => Hash::make('Andrey2026'),
-                'id_punto' => 4,
-                'cargo' => 'Gestor Sala Chichimene',
-                'activo' => true,
-            ]
-        );
-        $wilberAvila->syncRoles(['Gestor Aula Digital', 'Gestor']);
-
-        // 11. Usuario Ciudadano de Prueba (Rol Usuario con ficha vinculada en form_pvd)
+        // 10. Usuario Ciudadano de Prueba (Rol Usuario con ficha vinculada en form_pvd)
         $testDoc = '1121000999';
         $tipoId = DB::table('tipo_id')->value('id_tipo');
         $puntoId = DB::table('puntos_vd')->value('id_punto') ?? 1;
@@ -279,8 +268,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['documento' => $testDoc],
             [
                 'id_tipo' => $tipoId,
-                'nombres' => 'Leonardo',
-                'apellidos' => 'Usuario Ciudadano',
+                'nombres' => 'Usuario',
+                'apellidos' => 'Prueba Ciudadano',
                 'fecha_nac' => '1995-08-20',
                 'edad' => 31,
                 'genero' => 'Masculino',
@@ -300,10 +289,10 @@ class RolesAndPermissionsSeeder extends Seeder
         $usuarioPrueba = User::updateOrCreate(
             ['email' => 'usuario.prueba@acacias.gov.co'],
             [
-                'name' => 'Leonardo Usuario Ciudadano',
+                'name' => 'Usuario Prueba Ciudadano',
                 'documento' => $testDoc,
                 'id_form_pvd' => $testCitizen->id_form_pvd,
-                'password' => Hash::make('Acacias2026*'),
+                'password' => Hash::make($defaultSeedPassword),
                 'id_punto' => $puntoId,
                 'telefono' => '3201234567',
                 'cargo' => 'Usuario Ciudadano',

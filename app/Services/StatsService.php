@@ -33,9 +33,11 @@ class StatsService
             ->select('id_prestamo', DB::raw('COUNT(*) as real_count'))
             ->groupBy('id_prestamo');
 
+        $loanPkSql = RoomLoan::primaryKeySql('prestamo_sala');
+
         return $query
-            ->leftJoinSub($participantsSub, 'psp_counts', function ($join) {
-                $join->on(DB::raw('COALESCE(prestamo_sala.id_prestamo, prestamo_sala.id)'), '=', 'psp_counts.id_prestamo');
+            ->leftJoinSub($participantsSub, 'psp_counts', function ($join) use ($loanPkSql) {
+                $join->on(DB::raw($loanPkSql), '=', 'psp_counts.id_prestamo');
             })
             ->whereNotIn('prestamo_sala.estado', ['Pendiente', 'Cancelado', 'Rechazado']);
     }
@@ -334,9 +336,7 @@ class StatsService
         // Préstamos de salas en el período (excluye Cancelados/Rechazados; suma participantes reales o aforo si ya está Completado/En curso)
         $prestamosQuery = $this->withEffectiveRoomLoanAttendees(RoomLoan::query());
         if ($targetPointIds) {
-            $prestamosQuery->where(function ($sub) use ($targetPointIds) {
-                $sub->whereIn('prestamo_sala.id_punto', $targetPointIds)->orWhereIn('prestamo_sala.id_puntos', $targetPointIds);
-            });
+            RoomLoan::applyPointScope($prestamosQuery, $targetPointIds, 'prestamo_sala');
         }
         $dateLoanCol = DB::raw('COALESCE(NULLIF(prestamo_sala.fecha_prestamo, "0000-00-00"), DATE(prestamo_sala.created_at))');
         $effectiveSumExpr = "COALESCE(SUM({$this->effectiveAttendeesSql()}), 0) as total_eff";
@@ -380,7 +380,7 @@ class StatsService
 
         $prestamoIdsEnPeriodo = (clone $prestamosQuery)
             ->whereBetween($dateLoanCol, [$startDate->toDateString(), $endDate->toDateString()])
-            ->selectRaw('COALESCE(prestamo_sala.id_prestamo, prestamo_sala.id) as eff_id')
+            ->selectRaw(RoomLoan::primaryKeySql('prestamo_sala').' as eff_id')
             ->pluck('eff_id');
 
         $ciudadanosPrestamos = DB::table('prestamo_sala_participantes')
@@ -559,13 +559,12 @@ class StatsService
             RoomLoan::whereBetween($dateLoanCol, [$startDate->toDateString(), $endDate->toDateString()])
         );
         if ($targetPointIds && count($targetPointIds) > 0) {
-            $loansQuery->where(function ($sub) use ($targetPointIds) {
-                $sub->whereIn('prestamo_sala.id_punto', $targetPointIds)->orWhereIn('prestamo_sala.id_puntos', $targetPointIds);
-            });
+            RoomLoan::applyPointScope($loansQuery, $targetPointIds, 'prestamo_sala');
         }
+        $pointColSql = RoomLoan::pointColumnSql('prestamo_sala');
         $loansByPoint = $loansQuery
-            ->select(DB::raw("COALESCE(prestamo_sala.id_punto, prestamo_sala.id_puntos) as id_punto, count(*) as total_prestamos, COALESCE(SUM({$this->effectiveAttendeesSql()}), 0) as total_asistentes"))
-            ->groupBy(DB::raw('COALESCE(prestamo_sala.id_punto, prestamo_sala.id_puntos)'))
+            ->select(DB::raw("{$pointColSql} as id_punto, count(*) as total_prestamos, COALESCE(SUM({$this->effectiveAttendeesSql()}), 0) as total_asistentes"))
+            ->groupBy(DB::raw($pointColSql))
             ->get()
             ->keyBy('id_punto');
 
@@ -717,9 +716,7 @@ class StatsService
         // Sumar asistentes de préstamos de sala de tipo formativo (SENA, cursos, talleres, instituciones educativas)
         $loansFormacionQuery = $this->withEffectiveRoomLoanAttendees(RoomLoan::query());
         if ($targetPointIds) {
-            $loansFormacionQuery->where(function ($sub) use ($targetPointIds) {
-                $sub->whereIn('prestamo_sala.id_punto', $targetPointIds)->orWhereIn('prestamo_sala.id_puntos', $targetPointIds);
-            });
+            RoomLoan::applyPointScope($loansFormacionQuery, $targetPointIds, 'prestamo_sala');
         }
         $dateLoanCol = DB::raw('COALESCE(NULLIF(prestamo_sala.fecha_prestamo, "0000-00-00"), DATE(prestamo_sala.created_at))');
         $asistentesFormacionSalas = (int) ($loansFormacionQuery
@@ -747,18 +744,15 @@ class StatsService
             ->distinct()
             ->pluck('id_form_pvd');
 
+        $loanPkPsSql = RoomLoan::primaryKeySql('ps');
         $loanCitizenIds = DB::table('prestamo_sala_participantes as psp')
-            ->join('prestamo_sala as ps', DB::raw('COALESCE(ps.id_prestamo, ps.id)'), '=', 'psp.id_prestamo')
+            ->join('prestamo_sala as ps', DB::raw($loanPkPsSql), '=', 'psp.id_prestamo')
             ->whereBetween(
                 DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))'),
                 [$startDate->toDateString(), $endDate->toDateString()]
             )
             ->whereNotIn('ps.estado', ['Pendiente', 'Cancelado', 'Rechazado'])
-            ->when($targetPointIds, function ($q) use ($targetPointIds) {
-                $q->where(function ($sub) use ($targetPointIds) {
-                    $sub->whereIn('ps.id_punto', $targetPointIds)->orWhereIn('ps.id_puntos', $targetPointIds);
-                });
-            })
+            ->when($targetPointIds, fn ($q) => RoomLoan::applyPointScope($q, $targetPointIds, 'ps'))
             ->whereNotNull('psp.id_form_pvd')
             ->distinct()
             ->pluck('psp.id_form_pvd');
@@ -796,17 +790,13 @@ class StatsService
             ->pluck('id_form_pvd');
 
         $trainingLoanCitizenIds = DB::table('prestamo_sala_participantes as psp')
-            ->join('prestamo_sala as ps', DB::raw('COALESCE(ps.id_prestamo, ps.id)'), '=', 'psp.id_prestamo')
+            ->join('prestamo_sala as ps', DB::raw($loanPkPsSql), '=', 'psp.id_prestamo')
             ->whereBetween(
                 DB::raw('COALESCE(NULLIF(ps.fecha_prestamo, "0000-00-00"), DATE(ps.created_at))'),
                 [$startDate->toDateString(), $endDate->toDateString()]
             )
             ->whereNotIn('ps.estado', ['Pendiente', 'Cancelado', 'Rechazado'])
-            ->when($targetPointIds, function ($q) use ($targetPointIds) {
-                $q->where(function ($sub) use ($targetPointIds) {
-                    $sub->whereIn('ps.id_punto', $targetPointIds)->orWhereIn('ps.id_puntos', $targetPointIds);
-                });
-            })
+            ->when($targetPointIds, fn ($q) => RoomLoan::applyPointScope($q, $targetPointIds, 'ps'))
             ->where(function ($q) {
                 $q->where('ps.tipo_actividad', 'like', '%curso%')
                     ->orWhere('ps.tipo_actividad', 'like', '%formativ%')
@@ -1067,9 +1057,7 @@ class StatsService
         );
 
         if ($targetPointIds) {
-            $query->where(function ($sub) use ($targetPointIds) {
-                $sub->whereIn('prestamo_sala.id_punto', $targetPointIds)->orWhereIn('prestamo_sala.id_puntos', $targetPointIds);
-            });
+            RoomLoan::applyPointScope($query, $targetPointIds, 'prestamo_sala');
         }
 
         $totalEventos = (clone $query)->count();
@@ -1217,9 +1205,7 @@ class StatsService
         if (isset($catByKey['salas']) && isset($catCounts[$catByKey['salas']->id_categoria])) {
             $loansQuery = $this->withEffectiveRoomLoanAttendees(RoomLoan::query());
             if ($targetPointIds) {
-                $loansQuery->where(function ($sub) use ($targetPointIds) {
-                    $sub->whereIn('prestamo_sala.id_punto', $targetPointIds)->orWhereIn('prestamo_sala.id_puntos', $targetPointIds);
-                });
+                RoomLoan::applyPointScope($loansQuery, $targetPointIds, 'prestamo_sala');
             }
             $dateLoanCol = DB::raw('COALESCE(NULLIF(prestamo_sala.fecha_prestamo, "0000-00-00"), DATE(prestamo_sala.created_at))');
             $asistentesSalasTotal = (int) ($loansQuery
